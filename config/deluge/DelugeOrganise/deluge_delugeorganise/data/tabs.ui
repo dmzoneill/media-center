@@ -5,6 +5,9 @@
   <object class="GtkTextBuffer" id="textbuffer1">
     <property name="text" translatable="yes">some log text</property>
   </object>
+  <object class="GtkTextBuffer" id="textbuffer2">
+    <property name="text" translatable="yes">some log text</property>
+  </object>
   <object class="GtkWindow" id="window1">
     <property name="can-focus">False</property>
     <child>
@@ -54,6 +57,7 @@
                       <object class="GtkNotebook" id="graph_notebook">
                         <property name="visible">True</property>
                         <property name="can-focus">True</property>
+
                         <child>
                           <object class="GtkTextView" id="log_viewer">
                             <property name="visible">True</property>
@@ -77,6 +81,31 @@
                             <property name="tab-fill">False</property>
                           </packing>
                         </child>
+
+                        <child>
+                          <object class="GtkTextView" id="filebot_viewer">
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="left-margin">10</property>
+                            <property name="right-margin">10</property>
+                            <property name="buffer">textbuffer2</property>
+                          </object>
+                          <packing>
+                            <property name="position">2</property>
+                          </packing>
+                        </child>
+                        <child type="tab">
+                          <object class="GtkLabel" id="filebot_label">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="label" translatable="yes">Filebot</property>
+                          </object>
+                          <packing>
+                            <property name="position">2</property>
+                            <property name="tab-fill">False</property>
+                          </packing>
+                        </child>
+
                       </object>
                       <packing>
                         <property name="expand">True</property>
