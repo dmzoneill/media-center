@@ -1,4 +1,4 @@
-.PHONY: build build-images up down check clean clean-mounts backup-diff backup-config update-config reset compose-socket
+.PHONY: build build-images up redeploy down check clean clean-mounts backup-diff backup-config update-config reset compose-socket up-sync-config compose-up up-wait-vpn
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -15,6 +15,7 @@ CONTAINER_TOOL := podman
 COMPOSE_TOOL := podman-compose
 COMPOSE_FILE := podman-compose.yaml
 COMPOSE_FLAGS := -f $(COMPOSE_FILE) --podman-run-args=--replace --parallel 1
+COMPOSE_STACK_NAMES := vpn leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr plex cloudflare jellyfin
 # docker-compose 1.29 runs `docker build`. There is no docker CLI here, so give it podman.
 DOCKER_SHIM_DIR := /run/user/$(shell id -u)/media-center-bin
 PODMAN_SOCK := /run/user/$(shell id -u)/podman/podman.sock
@@ -40,7 +41,10 @@ build-images: compose-socket
 
 build: build-images clean-mounts
 
-up: build
+# podman-compose always runs `podman run` on up; that collides with existing names.
+# When the stack is already running, skip compose up (exit 137 is SIGKILL from stop during recreate).
+# Use `make redeploy` or `make up RECREATE=1` after image rebuilds.
+up-sync-config:
 	@cp sensitive/.env .env 2>/dev/null || true
 	@if $(CONTAINER_TOOL) info --format '{{.Host.Security.Rootless}}' | grep -qx true; then \
 		$(CONTAINER_TOOL) unshare sh -c 'cp -f sensitive/Indexers/* ./config/jackett/Jackett/Indexers/ && chown -R 1000:1000 ./config/jackett/Jackett/Indexers/'; \
@@ -52,7 +56,8 @@ up: build
 	@chmod 600 config/vpn/wg_confs/wg0.conf
 	@cp -f sensitive/airvpn.conf config/vpn/
 	@cp -f sensitive/vpn.conf config/vpn/
-	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build --force-recreate
+
+up-wait-vpn:
 	@for i in $$(seq 1 45); do \
 		if ${CONTAINER_TOOL} exec vpn ip addr show wg0 2>/dev/null | grep -q 'inet '; then \
 			break; \
@@ -62,6 +67,43 @@ up: build
 	${CONTAINER_TOOL} exec vpn ip addr show wg0 | grep -q 'inet '
 	${CONTAINER_TOOL} exec vpn /vpn/port-forward.sh
 	- cp sensitive/.env.template .env
+
+compose-up:
+	@set -euo pipefail; \
+	if [ "$${RECREATE:-}" = "1" ]; then \
+		echo "Recreating compose stack (RECREATE=1)..."; \
+		$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build --force-recreate; \
+	else \
+		missing=0; \
+		for c in $(COMPOSE_STACK_NAMES); do \
+			state=$$($(CONTAINER_TOOL) inspect -f '{{.State.Status}}' "$$c" 2>/dev/null || echo missing); \
+			if [ "$$state" != running ]; then missing=1; break; fi; \
+		done; \
+		if [ "$$missing" -eq 0 ]; then \
+			echo "Compose stack already running; skipping recreate (make redeploy after image changes)."; \
+		else \
+			up_log=$$(mktemp); \
+			if ! $(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build >"$$up_log" 2>&1; then \
+				if grep -q 'already in use' "$$up_log"; then \
+					cat "$$up_log"; \
+					echo "Container name conflict; compose down then up..."; \
+					$(COMPOSE_TOOL) $(COMPOSE_FLAGS) down; \
+					$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build; \
+				else \
+					cat "$$up_log"; \
+					rm -f "$$up_log"; \
+					exit 1; \
+				fi; \
+			fi; \
+			rm -f "$$up_log"; \
+		fi; \
+	fi
+
+up: build up-sync-config compose-up up-wait-vpn
+
+redeploy: build up-sync-config
+	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build --force-recreate
+	$(MAKE) up-wait-vpn
 
 down: compose-socket
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) down
