@@ -1,91 +1,84 @@
-.PHONY: build build-images up down check clean clean-mounts backup-diff backup-config update-config reset seedmage-reset seedmage-attach
+.PHONY: build build-images up down check clean clean-mounts backup-diff backup-config update-config reset compose-socket
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 THIS_FILE := $(lastword $(MAKEFILE_LIST))
 WHOAMI := $(shell whoami)
 
-ifeq ($(dmc),)
-    $(error Please set the 'dmc' variable to either 'docker' or 'podman')
+ifeq ($(origin dmc),command line)
+ifneq ($(dmc),podman)
+    $(error This stack runs on podman only. Drop dmc, or set dmc=podman)
+endif
 endif
 
-ifeq ($(dmc),docker)
-    CONTAINER_TOOL = docker
-    COMPOSE_TOOL = docker-compose
-	COMPOSE_FILE = docker-compose.yaml
-	COMPOSE_ARGS = 
-else ifeq ($(dmc),podman)
-    CONTAINER_TOOL = podman
-    COMPOSE_TOOL = podman-compose
-	COMPOSE_FILE = podman-compose.yaml
-	COMPOSE_ARGS = --prod-args ' --uidmap "+1000:@1000" --gidmap "+g1000:1000"'
-else
-    $(error Invalid value for dmc. Use 'docker' or 'podman')
-endif
+CONTAINER_TOOL := podman
+COMPOSE_TOOL := podman-compose
+COMPOSE_FILE := podman-compose.yaml
+COMPOSE_FLAGS := -f $(COMPOSE_FILE) --podman-run-args=--replace --parallel 1
+# docker-compose 1.29 runs `docker build`. There is no docker CLI here, so give it podman.
+DOCKER_SHIM_DIR := /run/user/$(shell id -u)/media-center-bin
+PODMAN_SOCK := /run/user/$(shell id -u)/podman/podman.sock
+
+compose-socket:
+	@if [ ! -S "$(PODMAN_SOCK)" ]; then \
+		systemctl --user start podman.socket; \
+	fi
+	@test -S "$(PODMAN_SOCK)"
 
 clean-mounts:
-	- { \
-		for X in `mount | grep merged | awk '{print $3}'`; do \
-			sudo umount $$X; \
-		done \
-	}
-	sudo chown -R ${WHOAMI}:${WHOAMI} config/*
+	@if podman info --format '{{.Host.Security.Rootless}}' | grep -qx true; then \
+		echo "rootless podman: leaving config ownership alone"; \
+	else \
+		sudo chown -R ${WHOAMI}:${WHOAMI} config/*; \
+	fi
 
-build-images:
-	- ${COMPOSE_TOOL} -f ${COMPOSE_FILE} build
+build-images: compose-socket
+	mkdir -p $(DOCKER_SHIM_DIR)
+	printf '%s\n' '#!/bin/sh' 'exec podman "$$@"' > $(DOCKER_SHIM_DIR)/docker
+	chmod +x $(DOCKER_SHIM_DIR)/docker
+	@PATH="$(DOCKER_SHIM_DIR):$$PATH" $(COMPOSE_TOOL) $(COMPOSE_FLAGS) build
 
 build: build-images clean-mounts
 
 up: build
-	- cp sensitive/.env .env
-	cp -vf sensitive/Indexers/* ./config/jackett/Jackett/Indexers/
-	cp -vf sensitive/airvpn.conf config/vpn/
-	cp -vf sensitive/vpn.conf config/vpn/
-	${COMPOSE_TOOL} ${COMPOSE_ARGS} -f ${COMPOSE_FILE} up -d
-	${CONTAINER_TOOL} exec -it vpn /vpn/port-forward.sh
-	${CONTAINER_TOOL} exec -it deluge /config/seedmage/seedmage.sh
+	@cp sensitive/.env .env 2>/dev/null || true
+	@if $(CONTAINER_TOOL) info --format '{{.Host.Security.Rootless}}' | grep -qx true; then \
+		$(CONTAINER_TOOL) unshare sh -c 'cp -f sensitive/Indexers/* ./config/jackett/Jackett/Indexers/ && chown -R 1000:1000 ./config/jackett/Jackett/Indexers/'; \
+	else \
+		cp -f sensitive/Indexers/* ./config/jackett/Jackett/Indexers/; \
+	fi
+	@mkdir -p config/vpn/wg_confs
+	@cp -f sensitive/airvpn.conf config/vpn/wg_confs/wg0.conf
+	@chmod 600 config/vpn/wg_confs/wg0.conf
+	@cp -f sensitive/airvpn.conf config/vpn/
+	@cp -f sensitive/vpn.conf config/vpn/
+	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build
+	@for i in $$(seq 1 45); do \
+		if ${CONTAINER_TOOL} exec vpn ip addr show wg0 2>/dev/null | grep -q 'inet '; then \
+			break; \
+		fi; \
+		sleep 2; \
+	done
+	${CONTAINER_TOOL} exec vpn ip addr show wg0 | grep -q 'inet '
+	${CONTAINER_TOOL} exec vpn /vpn/port-forward.sh
 	- cp sensitive/.env.template .env
-	$(MAKE) -f ${THIS_FILE} filebot-update-opensubtitles
-	if [ ! -d "./home/.filebot" ]; then \
-		$(MAKE) -f ${THIS_FILE} filebot-update-license; \
+
+down: compose-socket
+	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) down
+	@if podman info --format '{{.Host.Security.Rootless}}' | grep -qx true; then \
+		echo "rootless podman: leaving config ownership alone"; \
+	else \
+		sudo chown -R ${WHOAMI}:${WHOAMI} config/*; \
 	fi
 
-filebot-update-license:
-	- cp sensitive/filebot.psm config/deluge/
-	- ${CONTAINER_TOOL} exec -it deluge su ubuntu -c "filebot --license /config/filebot.psm"
-	- ${CONTAINER_TOOL} exec -it deluge chmod 775 /data/.filebot
-	- ${CONTAINER_TOOL} exec -it deluge chown -R ubuntu:ubuntu /data/.filebot
-	- rm -f config/deluge/filebot.psm
-
-filebot-update-opensubtitles:
-	- cp sensitive/filebot-opensubtitles config/deluge/fbprefs.xml
-	- ${CONTAINER_TOOL} exec -it deluge su ubuntu -c "mkdir -vp /data/.java/.userPrefs/net/filebot/login/"
-	- ${CONTAINER_TOOL} exec -it deluge su ubuntu -c "cp -vf /config/fbprefs.xml /data/.java/.userPrefs/net/filebot/login/prefs.xml"
-	- rm -f config/deluge/fbprefs.xml 
-
-down: 
-	${COMPOSE_TOOL} -f ${COMPOSE_FILE} down
-	sudo chown -R ${WHOAMI}:${WHOAMI} config/*
-
-check:
-	${COMPOSE_TOOL} -f ${COMPOSE_FILE} config
+check: compose-socket
+	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) config
 
 clean: down
-	- sudo rm -rvf config/deluge/.cache
-	- sudo rm -rvf config/deluge/.filebot
-	- rm -rvf config/deluge/.java
-	- rm -rvf config/deluge/archive
-	- rm -rvf config/deluge/icons
-	- rm -rvf config/deluge/logs/*
-	- rm -rvf config/deluge/seedmage/state/*
-	- rm -rvf config/deluge/cookies.txt
 	- sudo find . -type d -name "__pycache__" -exec sudo rm -rf {} \;
-	- find config/deluge/seedmage/torrents/ -regextype posix-egrep -regex '.*/[0-9a-zA-Z]{40}\.torrent' -delete
 	- ${CONTAINER_TOOL} system prune -a -f
 
 backup-diff:
-	- diff config/deluge/seedmage/seed_speed_file config/deluge/seedmage/seed_speed_file.bak
-	- diff config/deluge/auth config/deluge/auth.bak
 	- diff config/documentaries/config.xml config/documentaries/config.xml.bak
 	- diff config/radarr/config.xml config/radarr/config.xml.bak
 	- diff config/sonarr/config.xml config/sonarr/config.xml.bak
@@ -95,8 +88,6 @@ backup-diff:
 	- diff config/traktarr/config.json config/traktarr/config.json.bak
 
 backup-config:
-	- cp -vf config/deluge/seedmage/seed_speed_file config/deluge/seedmage/seed_speed_file.bak
-	- cp -vf config/deluge/auth config/deluge/auth.bak
 	- cp -vf config/documentaries/config.xml config/documentaries/config.xml.bak
 	- cp -vf config/radarr/config.xml config/radarr/config.xml.bak
 	- cp -vf config/sonarr/config.xml config/sonarr/config.xml.bak
@@ -111,8 +102,6 @@ update-config: backup-config
 		set -e ;\
 		set -x ;\
 		source .env; \
-		echo $$SEED_SPEED > config/deluge/seedmage/seed_speed_file; \
-		sed "s#deluge.*#deluge:$$DELUGE_PASSWORD:10#g" -i config/deluge/auth; \
 		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$RADARR_KEY</ApiKey>#g" -i config/documentaries/config.xml; \
 		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$RADARR_KEY</ApiKey>#g" -i config/radarr/config.xml; \
 		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$SONARR_KEY</ApiKey>#g" -i config/sonarr/config.xml; \
@@ -137,17 +126,3 @@ check-update:
 		   $$(make -f ${THIS_FILE} reset); \
 		fi; \
 	}
-
-seedmage-reset:
-	- ${CONTAINER_TOOL} exec -it deluge killall -9 screen
-	- ${CONTAINER_TOOL} exec -it deluge screen -wipe
-	- find config/deluge/seedmage/torrents/ -regextype posix-egrep -regex '.*/[0-9a-zA-Z]{40}\.torrent' -delete
-	- rm -rvf config/deluge/seedmage/state/*
-	- ${CONTAINER_TOOL} exec -it deluge /config/seedmage/seedmage.sh
-
-seedmage-attach:
-	- ${CONTAINER_TOOL} exec -it deluge screen -rd seedmage
-
-install-plugin:
-	- mkdir -vp ~/.config/deluge/plugins/
-	- echo ${CWD}/config/deluge/DelugeOrganise > ~/.config/deluge/plugins/DelugeOrganise.egg-link

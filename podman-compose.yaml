@@ -1,5 +1,3 @@
-version: "3.9"
-
 volumes:
   movies:
     driver: local
@@ -72,7 +70,6 @@ services:
 
   vpn:
     container_name: vpn
-    scale: 1
     image: dperson/openvpn-client:latest
     sysctls:
       net.ipv6.conf.all.disable_ipv6: 0
@@ -88,11 +85,12 @@ services:
     security_opt:
       - label:disable
     ports:
-      - 8112:8112   # deluge webui 
-      - 55555:55555 # deluge thin-client    
+      - 9898:9898   # seedarr
+      - 7889:7889   # leecharr
       - 3128:3128   # squid
       - 8118:8118   # privoxy
       - 9117:9117   # jacket
+      - 9696:9696   # prowlarr
       - 7878:7878   # radarr
       - 8989:8989   # sonarr
       - 8686:8686   # lidarr
@@ -100,7 +98,10 @@ services:
       - 8265:8265   # tdarr
       - 8266:8266   # tdarr
       - 32400:32400 # plex
-      - 9696:9696
+      - 8096:8096   # jellyfin
+      - 8920:8920   # jellyfin https
+      - 7359:7359/udp # jellyfin discovery
+      - 1900:1900/udp # jellyfin dlna
       # - 9134:9134   # organizr
       # - 8090:8090 # mylar3
       # - 8080:8080 # calibre
@@ -114,28 +115,49 @@ services:
     networks:
       - vpnnet
     command: '-f "" -d -r 192.168.0.0/24' # enable firewall and route local network traffic
+    healthcheck:
+      test: ["CMD-SHELL", "ip addr show tun0 | grep -q 'inet '"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
 
-  deluge:
-    container_name: deluge
-    scale: 1
-    image: deluge
+  leecharr:
+    container_name: leecharr
+    image: feeditout/leecharr:latest
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
-    build:
-      context: ./config/deluge
+    env_file: .env
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    volumes:
+      - ./config/leecharr/entrypoint.sh:/entrypoint.sh:ro
+      - ./config/leecharr:/config
+      - downloads:/downloads # downloads folder
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:7889/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  seedarr:
+    container_name: seedarr
+    image: feeditout/seedarr:latest
+    restart: unless-stopped
+    network_mode: service:vpn # run on the vpn network
     env_file: .env
     volumes:
-      - ./config/deluge:/config # config files
-      - home:/data # home
+      - ./config/seedarr:/config
       - downloads:/downloads # downloads folder
-      - series:/tv # tv shows folder
-      - movies:/movies # tv shows folder
-      - documentaries:/documentaries # documentaries
-      - music:/music # music
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:9898/api/v1/system/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   jackett:
     container_name: jackett
-    scale: 1
     image: linuxserver/jackett:latest
     restart: unless-stopped
     network_mode: service:vpn # run on host network namespace
@@ -143,10 +165,15 @@ services:
     volumes:
       - ./config/jackett:/config # config files
       - home:/data # home
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:9117/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
 
   sonarr:
     container_name: sonarr
-    scale: 1
     image: linuxserver/sonarr:develop
     restart: unless-stopped
     network_mode: service:vpn # run on host network namespace
@@ -156,10 +183,15 @@ services:
       - home:/data # home
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:8989/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   radarr:
     container_name: radarr
-    scale: 1
     image: linuxserver/radarr:develop
     restart: unless-stopped
     network_mode: service:vpn # run on host network namespace
@@ -169,10 +201,15 @@ services:
       - home:/data # home
       - downloads:/downloads # downloads folder
       - movies:/movies # tv shows folder
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   privoxy:
     container_name: privoxy
-    scale: 1
     image: ajoergensen/privoxy:latest
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
@@ -180,23 +217,38 @@ services:
     volumes:
       - ./config/privoxy:/etc/privoxy # config files
       - home:/data # home
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8118"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   squid:
     container_name: squid
-    scale: 1
     image: minimum2scp/squid:latest
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
+    environment:
+      - CUSTOM_USER=media
+      - CUSTOM_USER_UID=${PUID}
+      - CUSTOM_GROUP=media
+      - CUSTOM_GROUP_GID=${PGID}
     volumes:
       - ./config/squid/logs:/var/log/squid # config files
       - ./config/squid/cache:/var/cache/squid # config files
       - ./config/squid/:/etc/squid # config files
       - home:/data # home
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo >/dev/tcp/127.0.0.1/3128'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   lidarr:
     container_name: lidarr
-    scale: 1
     image: linuxserver/lidarr
     env_file: .env
     network_mode: service:vpn # run on host network namespace
@@ -206,10 +258,15 @@ services:
       - downloads:/downloads # downloads folder
       - music:/music # music
     restart: unless-stopped
-    
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:8686/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
   prowlarr:
     image: linuxserver/prowlarr:latest
-    scale: 1
     container_name: prowlarr
     env_file: .env
     network_mode: service:vpn # run on host network namespace
@@ -221,10 +278,16 @@ services:
       - ./config/prowlarr:/config    
       - home:/data # home  
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:9696/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   bazarr:
     container_name: bazarr
-    scale: 0
+    profiles: ["manual"]
     image: linuxserver/bazarr
     env_file: .env
     network_mode: service:vpn # run on host network namespace
@@ -237,21 +300,16 @@ services:
       - documentaries:/documentaries # documentaries
       - music:/music # music
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:6767/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
-  mylar3:
-    container_name: mylar3
-    scale: 1
-    image: linuxserver/mylar3
-    network_mode: service:vpn # run on host network namespace
-    volumes:
-      - ./config/mylar3:/config
-      - anime:/comics
-      - downloads:/downloads # downloads folder
-    restart: unless-stopped
-    
   tdarr:
     container_name: tdarr
-    scale: 0
+    profiles: ["manual"]
     image: haveagitgat/tdarr
     env_file: .env
     network_mode: service:vpn # run on host network namespace
@@ -263,7 +321,13 @@ services:
       - movies:/movies # tv shows folder
       - documentaries:/documentaries # documentaries
       - music:/music # music
-    restart: unless-stopped     
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:8265/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   plex:
     container_name: plex
@@ -279,173 +343,56 @@ services:
       - documentaries:/documentaries # documentaries
       - music:/music # music
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:32400/identity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
-  traktarr:
-    container_name: traktarr
-    scale: 1
-    image: traktarr
-    env_file: .env
-    build:
-      context: ./config/traktarr
-    network_mode: service:vpn # run on host network namespace
+  jellyfin:
+    container_name: jellyfin
+    image: linuxserver/jellyfin:latest
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    network_mode: service:vpn # run on the vpn network
+    depends_on:
+      vpn:
+        condition: service_healthy
     volumes:
-      - ./config/traktarr:/traktarr
-      - ./config/traktarr/config:/config
+      - ./config/jellyfin:/config
       - home:/data # home
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
-      - movies:/movies # tv shows folder
+      - movies:/movies # movies folder
       - documentaries:/documentaries # documentaries
       - music:/music # music
+      - anime:/anime # anime
+      - books:/books # books
+      - comics:/comics # comics
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:8096/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
 
   cloudflare:
     container_name: cloudflare
-    scale: 1
     image: cloudflare/cloudflared:latest
     env_file: .env
     network_mode: host # run on host network namespace
-    command: tunnel --no-autoupdate run --token $CF_TOKEN 
+    command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file /etc/cloudflared/token
+    volumes:
+      - ./config/cloudflare/sensitive/tunnel.token:/etc/cloudflared/token:ro
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
-  # amd:
-  #   container_name: amd    
-  #   scale: 0
-  #   image: randomninjaatk/amd 
-  #   env_file: .env
-  #   network_mode: service:vpn # run on host network namespace
-  #   volumes:
-  #     - downloads:/downloads # downloads folder
-  #     - series:/tv # tv shows folder
-  #     - movies:/movies # tv shows folder
-  #     - documentaries:/documentaries # documentaries
-  #     - music:/music # music
-  #     - ./config/amd:/config
-  #     - /downloads/amd:/downloads-amd
-  #     - home:/data # home
-  #   restart: unless-stopped
-
-  # calibre:
-  #   container_name: calibre
-  #   scale: 0
-  #   image: ghcr.io/linuxserver/calibre
-  #   restart: unless-stopped
-  #   network_mode: service:vpn # run on host network namespace
-  #   env_file: .env    
-  #   volumes:
-  #     - downloads:/downloads # downloads folder
-  #     - series:/tv # tv shows folder
-  #     - movies:/movies # tv shows folder
-  #     - documentaries:/documentaries # documentaries
-  #     - music:/music # music
-  #     - ./config/calibre:/config
-  #     - home:/data # home
-
-  # transmission:
-  #   image: linuxserver/transmission
-  #   scale: 0
-  #   container_name: transmission
-  #   restart: unless-stopped
-  #   network_mode: service:vpn # run on host network namespace
-  #   env_file: .env
-  #   volumes:
-  #     - downloads:/downloads # downloads folder
-  #     - series:/tv # tv shows folder
-  #     - movies:/movies # tv shows folder
-  #     - documentaries:/documentaries # documentaries
-  #     - music:/music # music
-  #     - ./config/transmission:/config # config files
-  #     - home:/data # home
-
-  # rutorrent:
-  #   container_name: rutorrent
-  #   scale: 0
-  #   image: linuxserver/rutorrent:latest
-  #   restart: unless-stopped
-  #   network_mode: service:vpn # run on the vpn network
-  #   env_file: .env
-  #   volumes:
-  #     - downloads:/downloads # downloads folder
-  #     - series:/tv # tv shows folder
-  #     - movies:/movies # tv shows folder
-  #     - documentaries:/documentaries # documentaries
-  #     - music:/music # music
-  #     - ./config/rutorrent:/config # config files
-  #     - home:/data # home
-
-  # tools:
-  #   container_name: tools
-  #   scale: 1
-  #   image: tools
-  #   env_file: .env
-  #   build:
-  #     context: ./config/tools
-  #   network_mode: service:vpn # run on host network namespace
-  #   volumes:
-  #     - downloads:/downloads # downloads folder
-  #     - series:/tv # tv shows folder
-  #     - movies:/movies # tv shows folder
-  #     - documentaries:/documentaries # documentaries
-  #     - music:/music # music
-  #     - ./config/tools:/tools
-  #     - ~/.local/share/gvfs-metadata:/root/.local/share/gvfs-metadata
-  #     - ~/.cache/thumbnails:/root/.cache/thumbnails   
-  #     - home:/data # home
-  #   restart: unless-stopped
-
-  # lazylibrarian:
-  #   container_name: lazylibrarian
-  #   scale: 1
-  #   image: linuxserver/lazylibrarian
-  #   env_file: .env
-  #   network_mode: service:vpn # run on host network namespace
-  #   volumes:
-  #     - ./config/librarian:/config
-  #     - downloads:/downloads # downloads folder
-  #     - books:/books # home
-  #   restart: unless-stopped
-
-  # readarr:
-  #   container_name: readarr
-  #   scale: 1
-  #   image: linuxserver/readarr:develop
-  #   env_file: .env
-  #   network_mode: service:vpn # run on host network namespace
-  #   volumes:
-  #     - ./config/readarr:/config
-  #     - downloads:/downloads # downloads folder
-  #     - books:/books # home
-  #   restart: unless-stopped
-
-  # documentaries:
-  #   container_name: documentaries
-  #   scale: 1
-  #   image: linuxserver/radarr:nightly
-  #   restart: unless-stopped
-  #   network_mode: service:vpn # run on host network namespace
-  #   env_file: .env
-  #   volumes:
-  #     - downloads:/downloads # downloads folder
-  #     - series:/tv # tv shows folder
-  #     - movies:/movies # tv shows folder
-  #     - documentaries:/documentaries # documentaries
-  #     - music:/music # music
-  #     - ./config/documentaries:/config # config files
-  #     - home:/data # home
-  
-
-#  organizr:
-#    container_name: organizr
-#    scale: 1
-#    image: organizr/organizr
-#    restart: unless-stopped
-#    network_mode: service:vpn # run on host network namespace
-#    env_file: .env
-#    volumes:
-#      - downloads:/downloads # downloads folder
-#      - series:/tv # tv shows folder
-#      - movies:/movies # tv shows folder
-#      - documentaries:/documentaries # documentaries
-#      - music:/music # music
-#      - ./config/organizr:/config # config files
-#      - home:/data # home

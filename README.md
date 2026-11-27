@@ -1,9 +1,11 @@
-# docker media center
+# media center
+
+The stack runs on Podman. `make up` and `make build` do not take a `dmc` variable.
 <p align="center">
   <img src="https://upload.wikimedia.org/wikipedia/commons/7/79/Docker_%28container_engine%29_logo.png" alt="alt text">
 </p>
 
-Docker Media Center Over OpenVPN
+Media center over OpenVPN, run with Podman.
 
 ## Basic Overview
 
@@ -22,10 +24,9 @@ You need to provide your files for config
 mkdir sensitive
 ```
 
-Filebot licence, openvpn config and jacket indexers
+OpenVPN config and Jackett indexers
 ```
 sensitive/
-├── filebot.psm
 ├── Indexers
 │   ├── eztv.json
 │   ├── iptorrents.json
@@ -63,8 +64,6 @@ LIDARR_KEY=2dfc7c419f222a1dc23c5af2787ae485
 JACKETT_KEY=2dfc7c419f222a1dc23c5af2787ae485
 TRAKT_CLIENT_ID=
 TRAKT_CLIENT_SECRET=
-DELUGE_PASSWORD=deluge
-SEED_SPEED=6507
 GVFS_DATA_MUSIC=/smb/series/Entertainment/Music
 GVFS_DATA_FILMS=/smb/films/Entertainment/Films
 GVFS_DATA_SERIES=/smb/series/Entertainment/Series
@@ -86,7 +85,7 @@ ls -s /path/to/documentaries /documentaries
 ls -s /path/to/music /music
 ```
 
-Option 2) Update docker-compose file
+Option 2) Update podman-compose.yaml
 ```
 volumes:
   movies:
@@ -136,13 +135,6 @@ Bring it up
 make up
 ```
 
-## Fake seeder
-Manage the fake seeder
-```
-make seedimage-reset
-make seedimage-attach
-```
-
 ## Port forwarding
 
 You can use whatever ports you want externally, but internally all the services use 127.0.0.1 and their default port.
@@ -151,8 +143,7 @@ Changing the ports may required changes else where
 TCP Ports
 ```
     ports:
-      - 8112:8112     # deluge webui 
-      - 55555:55555   # deluge thin-client
+      - 7889:7889     # leecharr webui
       - 3128:3128     # squid
       - 8118:8118     # privoxy
       - 6881:6881/udp # bittorrent
@@ -167,14 +158,16 @@ TCP Ports
       - 6767:6767     # bazarr
       - 8265:8265     # tdarr
       - 8266:8266     # tdarr
+      - 8096:8096     # jellyfin
+      - 8920:8920     # jellyfin https
 ```
 
 ## Other services?
-If you want transmision or rutorrent or other, change the replicas in the docker-compose file from 0 to 1
+Services with `profiles: ["manual"]` stay stopped. Remove that key from podman-compose.yaml to start one.
 ```
   rutorrent:
     container_name: rutorrent
-    replicas: 0
+    profiles: ["manual"]
     image: linuxserver/rutorrent:latest
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
@@ -184,22 +177,10 @@ If you want transmision or rutorrent or other, change the replicas in the docker
       - ./config/rutorrent:/config # config files
 ```
 
-## Deluge organise
-![Alt text](/doc/image/organise.png?raw=true "Overview")
+## Leecharr
+Leecharr replaces Deluge. The web UI is on port 7889, and Sonarr, Radarr, and Lidarr connect to it with the Deluge download client on `localhost:7889`. Peer traffic uses the existing VPN forward on port 25403.
 
-### Deluge client integration
-Install deluge plugin for filebot integration
-```
-make install-plugin
-```
+Completed imports are handled by Sonarr, Radarr, and Lidarr. The old Deluge config is left in `config/deluge` and is not started.
 
-### Organise script
-Inside the docker folder you can find the filebot sorter script.
-You must have a filebot license installed for it to work
-
-```
-config/deluge/organise
-```
-
-### Enable the FBlocation column
-![Alt text](/doc/image/fblocation.png?raw=true "Overview")
+## Jellyfin
+Jellyfin listens on port 8096 and shares the VPN network with the other apps. Media folders are the same ones Plex uses, plus anime, books, and comics. The admin account is in `config/jellyfin/sensitive/account`.
