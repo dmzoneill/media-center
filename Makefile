@@ -33,9 +33,9 @@ clean-mounts:
 	fi
 
 build-images: compose-socket
-	mkdir -p $(DOCKER_SHIM_DIR)
-	printf '%s\n' '#!/bin/sh' 'exec podman "$$@"' > $(DOCKER_SHIM_DIR)/docker
-	chmod +x $(DOCKER_SHIM_DIR)/docker
+	@mkdir -p $(DOCKER_SHIM_DIR)
+	@printf '%s\n' '#!/bin/sh' 'exec podman "$$@"' > $(DOCKER_SHIM_DIR)/docker
+	@chmod +x $(DOCKER_SHIM_DIR)/docker
 	@PATH="$(DOCKER_SHIM_DIR):$$PATH" $(COMPOSE_TOOL) $(COMPOSE_FLAGS) build
 
 build: build-images clean-mounts
@@ -52,7 +52,7 @@ up: build
 	@chmod 600 config/vpn/wg_confs/wg0.conf
 	@cp -f sensitive/airvpn.conf config/vpn/
 	@cp -f sensitive/vpn.conf config/vpn/
-	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build
+	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build --force-recreate
 	@for i in $$(seq 1 45); do \
 		if ${CONTAINER_TOOL} exec vpn ip addr show wg0 2>/dev/null | grep -q 'inet '; then \
 			break; \
