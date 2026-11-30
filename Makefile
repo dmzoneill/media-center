@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts backup-diff backup-config update-config reset compose-socket up-sync-config compose-up up-wait-vpn
+.PHONY: build build-images up redeploy down check clean clean-mounts backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -20,7 +20,28 @@ COMPOSE_STACK_NAMES := vpn leecharr seedarr jackett sonarr radarr privoxy squid 
 DOCKER_SHIM_DIR := /run/user/$(shell id -u)/media-center-bin
 PODMAN_SOCK := /run/user/$(shell id -u)/podman/podman.sock
 
-compose-socket:
+# Rootless crun creates a session keyring per container. pass(1) cached secrets
+# can fill the default 20KB user quota, then start fails with:
+#   crun: create keyring: Disk quota exceeded
+# jellyfin waits on vpn healthy, so compose then hangs in Created forever.
+KEYRING_MIN_BYTES := 65536
+KEYRING_MIN_KEYS := 32
+
+keyring-quota:
+	@uid=$$(id -u); \
+	read used limit nkeys maxkeys <<<"$$(awk -v u="$$uid:" '$$1==u {split($$4,k,"/"); split($$5,b,"/"); print b[1]+0, b[2]+0, k[1]+0, k[2]+0}' /proc/key-users)"; \
+	if [ -z "$$limit" ]; then exit 0; fi; \
+	remain=$$((limit - used)); \
+	kremain=$$((maxkeys - nkeys)); \
+	if [ "$$remain" -lt $(KEYRING_MIN_BYTES) ] || [ "$$kremain" -lt $(KEYRING_MIN_KEYS) ]; then \
+		echo "kernel keyring quota low ($$used/$$limit bytes, $$nkeys/$$maxkeys keys). Raising so crun can start containers."; \
+		sudo sysctl -q -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=2000000; \
+		if [ ! -f /etc/sysctl.d/91-podman-keyring.conf ]; then \
+			printf '%s\n' '# Raised for rootless podman/crun. Default 20KB is too small when pass(1) caches secrets.' 'kernel.keys.maxkeys = 2000' 'kernel.keys.maxbytes = 2000000' | sudo tee /etc/sysctl.d/91-podman-keyring.conf >/dev/null; \
+		fi; \
+	fi
+
+compose-socket: keyring-quota
 	@if [ ! -S "$(PODMAN_SOCK)" ]; then \
 		systemctl --user start podman.socket; \
 	fi
@@ -68,7 +89,7 @@ up-wait-vpn:
 	${CONTAINER_TOOL} exec vpn /vpn/port-forward.sh
 	- cp sensitive/.env.template .env
 
-compose-up:
+compose-up: compose-socket
 	@set -euo pipefail; \
 	if [ "$${RECREATE:-}" = "1" ]; then \
 		echo "Recreating compose stack (RECREATE=1)..."; \
@@ -83,14 +104,12 @@ compose-up:
 			echo "Compose stack already running; skipping recreate (make redeploy after image changes)."; \
 		else \
 			up_log=$$(mktemp); \
-			if ! $(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build >"$$up_log" 2>&1; then \
+			if ! $(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build 2>&1 | tee "$$up_log"; then \
 				if grep -q 'already in use' "$$up_log"; then \
-					cat "$$up_log"; \
 					echo "Container name conflict; compose down then up..."; \
 					$(COMPOSE_TOOL) $(COMPOSE_FLAGS) down; \
 					$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build; \
 				else \
-					cat "$$up_log"; \
 					rm -f "$$up_log"; \
 					exit 1; \
 				fi; \
@@ -104,6 +123,7 @@ up: build up-sync-config compose-up up-wait-vpn
 redeploy: build up-sync-config
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build --force-recreate
 	$(MAKE) up-wait-vpn
+	$(MAKE) check-mounts
 
 down: compose-socket
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) down
@@ -115,6 +135,35 @@ down: compose-socket
 
 check: compose-socket
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) config
+
+# Sonarr import/search need the shared downloads volume and series library mount.
+# A manual `podman run` or partial recreate can leave /downloads empty and trigger
+# "Download client Leecharr places downloads in /downloads/temp but Sonarr cannot see".
+check-mounts: compose-socket
+	@set -euo pipefail; \
+	fail=0; \
+	for c in sonarr radarr; do \
+		state=$$($(CONTAINER_TOOL) inspect -f '{{.State.Status}}' "$$c" 2>/dev/null || echo missing); \
+		if [ "$$state" != running ]; then \
+			echo "$$c is not running (state=$$state); skip mount check"; \
+			continue; \
+		fi; \
+		for path in /downloads /downloads/temp; do \
+			if ! $(CONTAINER_TOOL) exec "$$c" test -d "$$path"; then \
+				echo "FAIL: $$c missing $$path"; fail=1; \
+			fi; \
+		done; \
+		case "$$c" in \
+		sonarr) lib=/tv ;; radarr) lib=/movies ;; esac; \
+		if ! $(CONTAINER_TOOL) exec "$$c" test -d "$$lib"; then \
+			echo "FAIL: $$c missing $$lib library mount"; fail=1; \
+		fi; \
+	done; \
+	if [ "$$fail" -ne 0 ]; then \
+		echo "Run: make redeploy  (or podman-compose up -d --force-recreate sonarr)"; \
+		exit 1; \
+	fi; \
+	echo "Arr stack volume mounts OK"
 
 clean: down
 	- sudo find . -type d -name "__pycache__" -exec sudo rm -rf {} \;

@@ -5,7 +5,7 @@ The stack runs on Podman. `make up` and `make build` do not take a `dmc` variabl
   <img src="https://upload.wikimedia.org/wikipedia/commons/7/79/Docker_%28container_engine%29_logo.png" alt="alt text">
 </p>
 
-Media center over OpenVPN, run with Podman.
+Media center over WireGuard, run with Podman.
 
 ## Basic Overview
 
@@ -24,7 +24,7 @@ You need to provide your files for config
 mkdir sensitive
 ```
 
-OpenVPN config and Jackett indexers
+WireGuard config (`sensitive/airvpn.conf`) and Jackett indexers
 ```
 sensitive/
 ├── Indexers
@@ -179,6 +179,8 @@ Services with `profiles: ["manual"]` stay stopped. Remove that key from podman-c
 
 ## Leecharr
 Leecharr replaces Deluge. The web UI is on port 7889, and Sonarr, Radarr, and Lidarr connect to it with the Deluge download client on `localhost:7889`. Peer traffic uses the existing VPN forward on port 25403.
+
+The service builds `leecharr:dev` from the sibling checkout `../leecharr` (`Containerfile`, release target). `make build` rebuilds it with podman. This host has no `docker` binary, so the Makefile points the compose build at podman.
 
 Completed imports are handled by Sonarr, Radarr, and Lidarr. The old Deluge config is left in `config/deluge` and is not started.
 
