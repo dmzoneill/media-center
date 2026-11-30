@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn
+.PHONY: build build-images up redeploy down check clean clean-mounts backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -164,6 +164,11 @@ check-mounts: compose-socket
 		exit 1; \
 	fi; \
 	echo "Arr stack volume mounts OK"
+
+# Sonarr monitors series but does not run periodic missing-episode index searches.
+# RSS sync (every 15m) grabs only when a release appears on an indexer feed.
+sonarr-search-recent:
+	@./scripts/sonarr-search-recent-missing.sh
 
 clean: down
 	- sudo find . -type d -name "__pycache__" -exec sudo rm -rf {} \;

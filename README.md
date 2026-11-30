@@ -186,5 +186,24 @@ Completed imports are handled by Sonarr, Radarr, and Lidarr. Leecharr and Sonarr
 
 The old Deluge config is left in `config/deluge` and is not started.
 
+## Sonarr
+**Monitored does not mean Sonarr keeps searching.** Scheduled tasks include RSS sync every 15 minutes and a series metadata refresh every 12 hours. There is no task that repeatedly runs index searches across the library (~35k missing episodes in this library).
+
+For **new weekly episodes**, Sonarr usually relies on RSS: when a release hits an indexer feed and matches a monitored episode, RSS sync sends it to Leecharr. It does **not** re-search every episode at air time. If RSS never lists the release (naming, indexer gap, or indexer backoff), the episode stays missing until you run an interactive search, **Search Monitored**, or an API `EpisodeSearch`.
+
+For **back catalog** (e.g. Yellowstone 2018 with many missing seasons), only manual **Search Monitored** / season search will query indexers. RSS will not backfill old episodes.
+
+Settings worth checking:
+
+- **Delay profile** should prefer **torrent** when all indexers are Prowlarr/Torznab (no Usenet). A Usenet-first delay profile can mislead even when delays are zero.
+- **Indexer backoff** after timeouts looks like nothing is searching (`0 active indexers`). Trim failing Prowlarr indexers and clear backoff when needed.
+
+To search **recently aired** missing episodes on a schedule (cron every few hours is reasonable):
+
+```
+make sonarr-search-recent
+# or: DAYS=14 ./scripts/sonarr-search-recent-missing.sh
+```
+
 ## Jellyfin
 Jellyfin listens on port 8096 and shares the VPN network with the other apps. Media folders are the same ones Plex uses, plus anime, books, and comics. The admin account is in `config/jellyfin/sensitive/account`.
