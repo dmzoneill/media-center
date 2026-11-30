@@ -182,7 +182,9 @@ Leecharr replaces Deluge. The web UI is on port 7889, and Sonarr, Radarr, and Li
 
 The service builds `leecharr:dev` from the sibling checkout `../leecharr` (`Containerfile`, release target). `make build` rebuilds it with podman. This host has no `docker` binary, so the Makefile points the compose build at podman.
 
-Completed imports are handled by Sonarr, Radarr, and Lidarr. The old Deluge config is left in `config/deluge` and is not started.
+Completed imports are handled by Sonarr, Radarr, and Lidarr. Leecharr and Sonarr both bind the host `downloads` volume at `/downloads`; finished TV torrents land in `/downloads/temp` and Sonarr imports them to `/tv`. If health warns that Leecharr uses `/downloads/temp` but Sonarr cannot see it, recreate Sonarr from compose (`make redeploy`, then `make check-mounts`) instead of a one-off container run. Remote path mapping is not needed when both share the same bind.
+
+The old Deluge config is left in `config/deluge` and is not started.
 
 ## Jellyfin
 Jellyfin listens on port 8096 and shares the VPN network with the other apps. Media folders are the same ones Plex uses, plus anime, books, and comics. The admin account is in `config/jellyfin/sensitive/account`.
