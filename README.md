@@ -1,6 +1,13 @@
 # media center
 
 The stack runs on Podman. `make up` and `make build` do not take a `dmc` variable.
+
+On Fedora with SELinux enforcing and rootless Podman, `make up` runs `selinux-setup`:
+it restores file contexts on `config/` and `home/`, enables `container_use_devices`
+and `virt_use_samba`, and chowns bind sources back to the host user. Compose maps
+container uid 0 to that user (`keep-id:uid=0`), gives the VPN `/dev/net/tun` as a
+device (not a `:z` bind of `/dev/net`), and uses fully qualified image names so
+short-name-mode does not prompt.
 <p align="center">
   <img src="https://upload.wikimedia.org/wikipedia/commons/7/79/Docker_%28container_engine%29_logo.png" alt="alt text">
 </p>
@@ -197,6 +204,14 @@ Settings worth checking:
 
 - **Delay profile** should prefer **torrent** when all indexers are Prowlarr/Torznab (no Usenet). A Usenet-first delay profile can mislead even when delays are zero.
 - **Indexer backoff** after timeouts looks like nothing is searching (`0 active indexers`). Trim failing Prowlarr indexers and clear backoff when needed.
+- **Too many indexers** slows everything. This stack had **23** Prowlarr indexers in Sonarr (mostly anime/archive sites) while Prowlarr runs **~48**. Every season search fans out one HTTP call per indexer; Sonarr waits on the slowest (~100s timeout each). Logs showed **3–4 minutes per episode** and **15+ minutes per season** under load, plus Prowlarr **429** backoff when failures stack. RSS pulled **~800–1100** releases every 15 minutes. For US live-action TV, keep roughly **5–8** reliable indexers (e.g. private tracker, RARBG mirror, TPB, showRSS, knaben). In Prowlarr, disable sync to Sonarr for anime-only indexers; use a `tv` tag if you split anime to Jellyfin’s library.
+
+Audit (dry run) or trim Sonarr indexers outside a keep list:
+
+```
+make sonarr-indexer-audit
+# KEEP=iptorrents,therarbg,thepiratebay TRIM=1 make sonarr-indexer-audit
+```
 
 To search **recently aired** missing episodes on a schedule (cron every few hours is reasonable):
 

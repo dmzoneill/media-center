@@ -62,28 +62,49 @@ volumes:
       type: none
       device: /comics
 
-networks: 
-  vpnnet: 
+networks:
+  vpnnet:
     driver: bridge
+
+# Rootless Podman on enforcing SELinux:
+# - keep-id:uid=0 maps container root to the host user so bind sources stay readable
+# - label:disable skips MCS isolation (needed for unlabeled_t binds and tun)
+# - never :z-relabel /dev/net (root-owned, lsetxattr fails)
+# - fully qualified image names (Fedora short-name-mode=enforcing)
+x-selinux: &selinux
+  userns_mode: "keep-id:uid=0,gid=0"
+  security_opt:
+    - label:disable
+
+x-puid: &puid
+  - PUID=0
+  - PGID=0
 
 services:
 
   vpn:
+    <<: *selinux
     container_name: vpn
-    image: dperson/openvpn-client:latest
+    # dperson/openvpn-client has no wireguard-tools. A package installed in the
+    # running container is gone after recreate, so the next up builds this image.
+    build:
+      context: ./config/vpn
+      dockerfile: Containerfile
+    image: localhost/media-center-vpn:wireguard
+    entrypoint: ["/bin/sh", "/vpn/wireguard-entrypoint.sh"]
     sysctls:
       net.ipv6.conf.all.disable_ipv6: 0
       net.ipv4.conf.all.forwarding: 1
       net.ipv6.conf.all.forwarding: 1
+      net.ipv4.conf.all.src_valid_mark: 1
     cap_add:
       - net_admin # required to modify network interfaces
+    devices:
+      - /dev/net/tun:/dev/net/tun
     restart: unless-stopped
     volumes:
-      - /dev/net:/dev/net:z # tun device
       - ./config/vpn:/vpn # OpenVPN configuration
       - home:/data # home
-    security_opt:
-      - label:disable
     ports:
       - 9898:9898   # seedarr
       - 7889:7889   # leecharr
@@ -109,25 +130,32 @@ services:
       # - 5299:5299 # librarian
       # - 8787:8787 #readarr
       # - 6881:6881/udp # bittorrent
-      # - 9091:9091 # transmission webui 
+      # - 9091:9091 # transmission webui
       # - 51413:51413 # transmission thin-client
       # - 7879:7879 # documentaries
     networks:
       - vpnnet
-    command: '-f "" -d -r 192.168.0.0/24' # enable firewall and route local network traffic
+    command: ["wireguard"]
     healthcheck:
-      test: ["CMD-SHELL", "ip addr show tun0 | grep -q 'inet '"]
+      test: ["CMD-SHELL", "ip addr show wg0 | grep -q 'inet '"]
       interval: 30s
       timeout: 5s
       retries: 5
       start_period: 90s
 
   leecharr:
+    <<: *selinux
     container_name: leecharr
-    image: feeditout/leecharr:latest
+    # Sibling checkout: /home/dave/src/usr/leecharr when this file lives in media-center.
+    build:
+      context: ../leecharr
+      dockerfile: Containerfile
+      target: release
+    image: localhost/leecharr:dev
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
+    environment: *puid
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     volumes:
       - ./config/leecharr/entrypoint.sh:/entrypoint.sh:ro
@@ -141,11 +169,18 @@ services:
       start_period: 40s
 
   seedarr:
+    <<: *selinux
     container_name: seedarr
-    image: feeditout/seedarr:latest
+    # Sibling checkout: /home/dave/src/usr/seedarr when this file lives in media-center.
+    build:
+      context: ../seedarr
+      dockerfile: Containerfile
+      target: release
+    image: localhost/seedarr:dev
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
+    environment: *puid
     volumes:
       - ./config/seedarr:/config
       - downloads:/downloads # downloads folder
@@ -157,11 +192,13 @@ services:
       start_period: 40s
 
   jackett:
+    <<: *selinux
     container_name: jackett
-    image: linuxserver/jackett:latest
+    image: docker.io/linuxserver/jackett:latest
     restart: unless-stopped
     network_mode: service:vpn # run on host network namespace
     env_file: .env
+    environment: *puid
     volumes:
       - ./config/jackett:/config # config files
       - home:/data # home
@@ -173,12 +210,18 @@ services:
       start_period: 45s
 
   sonarr:
+    <<: *selinux
     container_name: sonarr
-    image: linuxserver/sonarr:develop
+    image: docker.io/linuxserver/sonarr:develop
     restart: unless-stopped
     network_mode: service:vpn # run on host network namespace
     env_file: .env
-    volumes:      
+    environment:
+      # Overrides .env. Rootless container uid 0 is host uid 1000, the CIFS
+      # forceuid. PUID=1000 is host subuid and cannot write mode 0755.
+      - PUID=0
+      - PGID=0
+    volumes:
       - ./config/sonarr:/config # config files
       - home:/data # home
       - downloads:/downloads # downloads folder
@@ -191,11 +234,16 @@ services:
       start_period: 90s
 
   radarr:
+    <<: *selinux
     container_name: radarr
-    image: linuxserver/radarr:develop
+    image: docker.io/linuxserver/radarr:develop
     restart: unless-stopped
     network_mode: service:vpn # run on host network namespace
     env_file: .env
+    environment:
+      # Same uid override as Sonarr. /movies is the films CIFS share.
+      - PUID=0
+      - PGID=0
     volumes:
       - ./config/radarr:/config # config files
       - home:/data # home
@@ -209,8 +257,9 @@ services:
       start_period: 90s
 
   privoxy:
+    <<: *selinux
     container_name: privoxy
-    image: ajoergensen/privoxy:latest
+    image: docker.io/ajoergensen/privoxy:latest
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
@@ -225,16 +274,17 @@ services:
       start_period: 20s
 
   squid:
+    <<: *selinux
     container_name: squid
-    image: minimum2scp/squid:latest
+    image: docker.io/minimum2scp/squid:latest
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
     environment:
       - CUSTOM_USER=media
-      - CUSTOM_USER_UID=${PUID}
+      - CUSTOM_USER_UID=0
       - CUSTOM_GROUP=media
-      - CUSTOM_GROUP_GID=${PGID}
+      - CUSTOM_GROUP_GID=0
     volumes:
       - ./config/squid/logs:/var/log/squid # config files
       - ./config/squid/cache:/var/cache/squid # config files
@@ -248,9 +298,11 @@ services:
       start_period: 20s
 
   lidarr:
+    <<: *selinux
     container_name: lidarr
-    image: linuxserver/lidarr
+    image: docker.io/linuxserver/lidarr:latest
     env_file: .env
+    environment: *puid
     network_mode: service:vpn # run on host network namespace
     volumes:
       - ./config/lidarr:/config
@@ -266,17 +318,18 @@ services:
       start_period: 90s
 
   prowlarr:
-    image: linuxserver/prowlarr:latest
+    <<: *selinux
+    image: docker.io/linuxserver/prowlarr:latest
     container_name: prowlarr
     env_file: .env
     network_mode: service:vpn # run on host network namespace
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=0
+      - PGID=0
       - TZ=Etc/UTC
     volumes:
-      - ./config/prowlarr:/config    
-      - home:/data # home  
+      - ./config/prowlarr:/config
+      - home:/data # home
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:9696/ping"]
@@ -286,10 +339,12 @@ services:
       start_period: 90s
 
   bazarr:
+    <<: *selinux
     container_name: bazarr
     profiles: ["manual"]
-    image: linuxserver/bazarr
+    image: docker.io/linuxserver/bazarr:latest
     env_file: .env
+    environment: *puid
     network_mode: service:vpn # run on host network namespace
     volumes:
       - ./config/bazarr:/config
@@ -308,10 +363,12 @@ services:
       start_period: 60s
 
   tdarr:
+    <<: *selinux
     container_name: tdarr
     profiles: ["manual"]
-    image: haveagitgat/tdarr
+    image: docker.io/haveagitgat/tdarr:latest
     env_file: .env
+    environment: *puid
     network_mode: service:vpn # run on host network namespace
     volumes:
       - ./config/tdarr:/config
@@ -330,10 +387,12 @@ services:
       start_period: 90s
 
   plex:
+    <<: *selinux
     container_name: plex
-    image: linuxserver/plex:latest
+    image: docker.io/linuxserver/plex:latest
     network_mode: service:vpn # run on host network namespace
     env_file: .env
+    environment: *puid
     volumes:
       - ./config/plex:/config # config files
       - home:/data # home
@@ -351,11 +410,12 @@ services:
       start_period: 90s
 
   jellyfin:
+    <<: *selinux
     container_name: jellyfin
-    image: linuxserver/jellyfin:latest
+    image: docker.io/linuxserver/jellyfin:latest
     environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
+      - PUID=0
+      - PGID=0
       - TZ=${TZ}
     network_mode: service:vpn # run on the vpn network
     depends_on:
@@ -381,8 +441,9 @@ services:
       start_period: 90s
 
   cloudflare:
+    <<: *selinux
     container_name: cloudflare
-    image: cloudflare/cloudflared:latest
+    image: docker.io/cloudflare/cloudflared:latest
     env_file: .env
     network_mode: host # run on host network namespace
     command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file /etc/cloudflared/token
@@ -395,4 +456,3 @@ services:
       timeout: 10s
       retries: 5
       start_period: 30s
-

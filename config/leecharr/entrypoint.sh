@@ -21,6 +21,8 @@ if [ "$(id -u)" = "0" ]; then
     fi
 
     chown -R "$PUID:$PGID" /config
+    # Rootless Podman on the host must still be able to stat this bind source.
+    chmod 755 /config || true
 
     if command -v gosu >/dev/null 2>&1; then
         exec gosu "$PUID:$PGID" dotnet /app/Leecharr.Console.dll --data=/config

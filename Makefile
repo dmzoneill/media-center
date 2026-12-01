@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -47,12 +47,46 @@ compose-socket: keyring-quota
 	fi
 	@test -S "$(PODMAN_SOCK)"
 
-clean-mounts:
-	@if podman info --format '{{.Host.Security.Rootless}}' | grep -qx true; then \
-		echo "rootless podman: leaving config ownership alone"; \
-	else \
-		sudo chown -R ${WHOAMI}:${WHOAMI} config/*; \
+# Rootless Podman cannot lsetxattr /dev/net (the old :z mount). Compose uses
+# devices: /dev/net/tun and label:disable instead. Bind sources owned by a
+# leftover subuid (mode 0700) also fail statfs. Keep them owned by the host user.
+selinux-setup:
+	@if [ "$$(getenforce 2>/dev/null || echo Disabled)" = Enforcing ] || [ "$$(getenforce 2>/dev/null)" = Permissive ]; then \
+		if getsebool container_use_devices 2>/dev/null | grep -q 'off$$'; then \
+			echo "SELinux: enabling container_use_devices for tun"; \
+			sudo setsebool -P container_use_devices 1; \
+		fi; \
+		if getsebool virt_use_samba 2>/dev/null | grep -q 'off$$'; then \
+			echo "SELinux: enabling virt_use_samba for CIFS library mounts"; \
+			sudo setsebool -P virt_use_samba 1; \
+		fi; \
+		sudo restorecon -R $(CWD)/config $(CWD)/home >/dev/null 2>&1 || true; \
 	fi
+
+clean-mounts: selinux-setup
+	@sudo chown -R ${WHOAMI}:${WHOAMI} config home
+	@chmod u+rwx,go+rx config/leecharr 2>/dev/null || true
+
+# Named volumes bind /films /tv and friends. On this host those are autofs CIFS.
+MEDIA_FILMS ?= /smb/films/Entertainment/Films
+MEDIA_TV ?= /smb/tv/Entertainment/Series
+MEDIA_DOCUMENTARIES ?= /smb/tv/Entertainment/Documentaries
+MEDIA_MUSIC ?= /smb/tv/Entertainment/Music
+MEDIA_ANIME ?= /smb/tv/Entertainment/Anime
+MEDIA_BOOKS ?= /smb/tv/Entertainment/Books
+
+media-links:
+	@set -euo pipefail; \
+	for spec in films:$(MEDIA_FILMS) tv:$(MEDIA_TV) documentaries:$(MEDIA_DOCUMENTARIES) music:$(MEDIA_MUSIC) anime:$(MEDIA_ANIME) books:$(MEDIA_BOOKS); do \
+		dest="/$${spec%%:*}"; src="$${spec#*:}"; \
+		if [ -d "$$src" ]; then \
+			sudo ln -sfn "$$src" "$$dest"; \
+		elif [ ! -e "$$dest" ]; then \
+			echo "WARN: $$src missing, creating empty $$dest"; \
+			sudo mkdir -p "$$dest"; \
+		fi; \
+	done; \
+	if [ ! -e /comics ]; then sudo mkdir -p /comics; fi
 
 build-images: compose-socket
 	@mkdir -p $(DOCKER_SHIM_DIR)
@@ -118,7 +152,7 @@ compose-up: compose-socket
 		fi; \
 	fi
 
-up: build up-sync-config compose-up up-wait-vpn
+up: build up-sync-config media-links compose-up up-wait-vpn
 
 redeploy: build up-sync-config
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) up -d --no-build --force-recreate
@@ -127,11 +161,7 @@ redeploy: build up-sync-config
 
 down: compose-socket
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) down
-	@if podman info --format '{{.Host.Security.Rootless}}' | grep -qx true; then \
-		echo "rootless podman: leaving config ownership alone"; \
-	else \
-		sudo chown -R ${WHOAMI}:${WHOAMI} config/*; \
-	fi
+	@$(MAKE) clean-mounts
 
 check: compose-socket
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) config
@@ -169,6 +199,10 @@ check-mounts: compose-socket
 # RSS sync (every 15m) grabs only when a release appears on an indexer feed.
 sonarr-search-recent:
 	@./scripts/sonarr-search-recent-missing.sh
+
+sonarr-indexer-audit:
+	@chmod +x ./scripts/sonarr-indexer-audit.sh
+	@./scripts/sonarr-indexer-audit.sh
 
 clean: down
 	- sudo find . -type d -name "__pycache__" -exec sudo rm -rf {} \;
