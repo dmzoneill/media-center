@@ -86,7 +86,8 @@ media-links:
 			sudo mkdir -p "$$dest"; \
 		fi; \
 	done; \
-	if [ ! -e /comics ]; then sudo mkdir -p /comics; fi
+	if [ ! -e /comics ]; then sudo mkdir -p /comics; fi; \
+	sudo chown ${WHOAMI}:${WHOAMI} /comics 2>/dev/null || true
 
 build-images: compose-socket
 	@mkdir -p $(DOCKER_SHIM_DIR)
