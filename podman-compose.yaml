@@ -282,9 +282,9 @@ services:
     env_file: .env
     environment:
       - CUSTOM_USER=media
-      - CUSTOM_USER_UID=0
+      - CUSTOM_USER_UID=${PUID}
       - CUSTOM_GROUP=media
-      - CUSTOM_GROUP_GID=0
+      - CUSTOM_GROUP_GID=${PGID}
     volumes:
       - ./config/squid/logs:/var/log/squid # config files
       - ./config/squid/cache:/var/cache/squid # config files
