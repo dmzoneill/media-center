@@ -285,6 +285,7 @@ services:
       - CUSTOM_USER_UID=${PUID}
       - CUSTOM_GROUP=media
       - CUSTOM_GROUP_GID=${PGID}
+    command: ["/bin/sh", "-c", "rm -f /dev/shm/squid-* /run/squid.pid; exec /sbin/init"]
     volumes:
       - ./config/squid/logs:/var/log/squid # config files
       - ./config/squid/cache:/var/cache/squid # config files

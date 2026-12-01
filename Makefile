@@ -66,6 +66,7 @@ selinux-setup:
 clean-mounts: selinux-setup
 	@sudo chown -R ${WHOAMI}:${WHOAMI} config home
 	@chmod u+rwx,go+rx config/leecharr 2>/dev/null || true
+	@chmod -R a+rwX config/squid/cache config/squid/logs 2>/dev/null || true
 
 # Named volumes bind /films /tv and friends. On this host those are autofs CIFS.
 MEDIA_FILMS ?= /smb/films/Entertainment/Films
