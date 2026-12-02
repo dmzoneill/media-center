@@ -118,11 +118,7 @@ services:
       - 6767:6767   # bazarr
       - 8265:8265   # tdarr
       - 8266:8266   # tdarr
-      - 32400:32400 # plex
-      - 8096:8096   # jellyfin
-      - 8920:8920   # jellyfin https
-      - 7359:7359/udp # jellyfin discovery
-      - 1900:1900/udp # jellyfin dlna
+      # Plex and Jellyfin publish their own ports. They are not on this namespace.
       # - 9134:9134   # organizr
       # - 8090:8090 # mylar3
       # - 8080:8080 # calibre
@@ -391,7 +387,15 @@ services:
     <<: *selinux
     container_name: plex
     image: docker.io/linuxserver/plex:latest
-    network_mode: service:vpn # run on host network namespace
+    # Playback stays on the LAN/home WAN. Do not share the VPN namespace.
+    networks:
+      - vpnnet
+    ports:
+      - 32400:32400
+      - 32410:32410/udp
+      - 32412:32412/udp
+      - 32413:32413/udp
+      - 32414:32414/udp
     env_file: .env
     environment: *puid
     volumes:
@@ -418,10 +422,14 @@ services:
       - PUID=0
       - PGID=0
       - TZ=${TZ}
-    network_mode: service:vpn # run on the vpn network
-    depends_on:
-      vpn:
-        condition: service_healthy
+    # Playback stays on the LAN/home WAN. Do not share the VPN namespace.
+    networks:
+      - vpnnet
+    ports:
+      - 8096:8096
+      - 8920:8920
+      - 7359:7359/udp
+      - 1900:1900/udp
     volumes:
       - ./config/jellyfin:/config
       - home:/data # home

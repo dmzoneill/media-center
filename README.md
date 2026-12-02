@@ -14,6 +14,8 @@ short-name-mode does not prompt.
 
 Media center over WireGuard, run with Podman.
 
+Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. Plex and Jellyfin are the exception: they sit on `vpnnet` with their own published ports so playback uses the LAN and the home WAN IP. Cloudflare stays on the host network.
+
 ## Basic Overview
 
 ![Alt text](/doc/image/overview.png?raw=true "Overview")
