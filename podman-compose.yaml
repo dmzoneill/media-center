@@ -169,7 +169,7 @@ services:
     volumes:
       - ./config/leecharr/entrypoint.sh:/entrypoint.sh:ro
       - ./config/leecharr:/config
-      - downloads:/downloads # downloads folder
+      - downloads:/downloads:U # downloads folder
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:7889/ping"]
       interval: 30s
