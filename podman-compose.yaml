@@ -105,30 +105,9 @@ services:
     volumes:
       - ./config/vpn:/vpn # OpenVPN configuration
       - home:/data # home
-    ports:
-      - 9898:9898   # seedarr
-      - 7889:7889   # leecharr
-      - 3128:3128   # squid
-      - 8118:8118   # privoxy
-      - 9117:9117   # jacket
-      - 9696:9696   # prowlarr
-      - 7878:7878   # radarr
-      - 8989:8989   # sonarr
-      - 8686:8686   # lidarr
-      - 6767:6767   # bazarr
-      - 8265:8265   # tdarr
-      - 8266:8266   # tdarr
-      # Plex and Jellyfin publish their own ports. They are not on this namespace.
-      # - 9134:9134   # organizr
-      # - 8090:8090 # mylar3
-      # - 8080:8080 # calibre
-      # - 8081:8081 # calibre
-      # - 5299:5299 # librarian
-      # - 8787:8787 #readarr
-      # - 6881:6881/udp # bittorrent
-      # - 9091:9091 # transmission webui
-      # - 51413:51413 # transmission thin-client
-      # - 7879:7879 # documentaries
+    # UI ports live on lan-proxy. Publishing them here ties LAN access to the
+    # VPN container's rootlessport, which dies when WireGuard or a sibling
+    # compose recreate races the pasta port forwarder.
     networks:
       - vpnnet
     command: ["wireguard"]
@@ -139,10 +118,44 @@ services:
       retries: 5
       start_period: 90s
 
+  lan-proxy:
+    <<: *selinux
+    container_name: lan-proxy
+    image: docker.io/library/nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      vpn:
+        condition: service_healthy
+    networks:
+      - vpnnet
+    ports:
+      - 9898:9898   # seedarr
+      - 7889:7889   # leecharr
+      - 3128:3128   # squid
+      - 8118:8118   # privoxy
+      - 9117:9117   # jackett
+      - 9696:9696   # prowlarr
+      - 7878:7878   # radarr
+      - 8989:8989   # sonarr
+      - 8686:8686   # lidarr
+      - 6767:6767   # bazarr
+      - 8265:8265   # tdarr
+      - 8266:8266   # tdarr
+    volumes:
+      - ./config/lan-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:18080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   leecharr:
     <<: *selinux
     container_name: leecharr
     # Sibling checkout: /home/dave/src/usr/leecharr when this file lives in media-center.
+    # Start this service from media-center compose only. The sibling leecharr
+    # compose publishes 7889 on its own network and knocks the VPN UIs offline.
     build:
       context: ../leecharr
       dockerfile: Containerfile

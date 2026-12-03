@@ -14,7 +14,7 @@ short-name-mode does not prompt.
 
 Media center over WireGuard, run with Podman.
 
-Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. Plex and Jellyfin are the exception: they sit on `vpnnet` with their own published ports so playback uses the LAN and the home WAN IP. Cloudflare stays on the host network.
+Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. `lan-proxy` sits on `vpnnet` and publishes the *arr UIs (Sonarr 8989, Radarr 7878, and the rest) so LAN, Tailscale, and Cloudflare keep working when the VPN container recreates. Plex and Jellyfin are also off that namespace: playback uses the LAN and the home WAN IP. Cloudflare stays on the host network. Start Leecharr from this compose only. The sibling leecharr compose binds 7889 on its own network and knocks those UIs offline.
 
 ## Basic Overview
 
@@ -149,7 +149,7 @@ make up
 You can use whatever ports you want externally, but internally all the services use 127.0.0.1 and their default port.
 Changing the ports may required changes else where
 
-TCP Ports
+TCP Ports (published by `lan-proxy`, except Plex/Jellyfin which publish their own)
 ```
     ports:
       - 7889:7889     # leecharr webui
@@ -223,4 +223,4 @@ make sonarr-search-recent
 ```
 
 ## Jellyfin
-Jellyfin listens on port 8096 and shares the VPN network with the other apps. Media folders are the same ones Plex uses, plus anime, books, and comics. The admin account is in `config/jellyfin/sensitive/account`.
+Jellyfin listens on port 8096 on `vpnnet`, not the VPN namespace. Media folders are the same ones Plex uses, plus anime, books, and comics. The admin account is in `config/jellyfin/sensitive/account`.
