@@ -27,6 +27,8 @@
 **/plex/Library/
 **.psm
 **vpn.conf
+config/vpn/airvpn.conf
+config/vpn/wg_confs/*.conf
 **/sensitive/**
 **vpn.conf
 **/Indexers/**
@@ -48,3 +50,6 @@
 **/config/deluge/cookies.txt
 config/leecharr/config.xml
 config/leecharr/leecharr.db*
+config/caddy/data/
+config/caddy/config/
+config/caddy/sensitive/

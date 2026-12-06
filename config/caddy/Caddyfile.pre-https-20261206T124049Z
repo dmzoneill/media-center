@@ -1,0 +1,86 @@
+{
+	admin off
+}
+
+# Plain HTTP health endpoint for the container healthcheck.
+:80 {
+	respond /healthz 200
+	respond 404
+}
+
+# One wildcard Let's Encrypt certificate covers all LAN services below.
+# DNS-01 validation uses the least-privilege Cloudflare token supplied to
+# the container through config/caddy/sensitive/cloudflare.env.
+*.feeditout.online {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+		resolvers 1.1.1.1
+	}
+
+	@router host router.feeditout.online
+	handle @router {
+		reverse_proxy http://192.168.1.1:80
+	}
+
+	@qnap host qnap.feeditout.online
+	handle @qnap {
+		reverse_proxy http://192.168.1.2:80
+	}
+
+	@syno1 host syno1.feeditout.online
+	handle @syno1 {
+		reverse_proxy http://192.168.1.3:5000
+	}
+
+	@syno2 host syno2.feeditout.online
+	handle @syno2 {
+		reverse_proxy http://192.168.1.4:5000
+	}
+
+	@sonarr host sonarr.feeditout.online
+	handle @sonarr {
+		reverse_proxy http://lan-proxy:8989
+	}
+
+	@radarr host radarr.feeditout.online
+	handle @radarr {
+		reverse_proxy http://lan-proxy:7878
+	}
+
+	@jackett host jackett.feeditout.online
+	handle @jackett {
+		reverse_proxy http://lan-proxy:9117
+	}
+
+	@lidarr host lidarr.feeditout.online
+	handle @lidarr {
+		reverse_proxy http://lan-proxy:8686
+	}
+
+	@leecharr host leecharr.feeditout.online
+	handle @leecharr {
+		reverse_proxy http://lan-proxy:7889
+	}
+
+	@seedarr host seedarr.feeditout.online
+	handle @seedarr {
+		reverse_proxy http://lan-proxy:9898
+	}
+
+	@prowlarr host prowlarr.feeditout.online
+	handle @prowlarr {
+		reverse_proxy http://lan-proxy:9696
+	}
+
+	@plex host plex.feeditout.online
+	handle @plex {
+		reverse_proxy http://plex:32400
+	}
+
+	@jellyfin host jellyfin.feeditout.online
+	handle @jellyfin {
+		reverse_proxy http://jellyfin:8096
+	}
+
+	respond 404
+}

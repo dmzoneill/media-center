@@ -465,7 +465,7 @@ services:
   caddy:
     <<: *selinux
     container_name: caddy
-    image: docker.io/library/caddy:2
+    image: ghcr.io/caddybuilds/caddy-cloudflare@sha256:c104779bdc20621d53b3979c941eee6e2f840ee49653a2828bf86d32120944a4
     restart: unless-stopped
     depends_on:
       lan-proxy:
@@ -478,6 +478,10 @@ services:
       - vpnnet
     ports:
       - 80:80
+      - 443:443
+      - 443:443/udp
+    env_file:
+      - ./config/caddy/sensitive/cloudflare.env
     volumes:
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./config/caddy/data:/data

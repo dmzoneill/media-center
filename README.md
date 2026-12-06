@@ -228,9 +228,9 @@ make sonarr-indexer-audit
 # KEEP=iptorrents,therarbg,thepiratebay TRIM=1 make sonarr-indexer-audit
 ```
 
-## Caddy HTTP reverse proxy
+## Caddy HTTPS reverse proxy
 
-Caddy runs in the Compose stack as the `caddy` service and listens on host TCP port `80`. It provides plain HTTP host-based routing for the local split-horizon names under `feeditout.online`:
+Caddy runs in the Compose stack as the `caddy` service and now listens on host TCP port `80` and TCP/UDP port `443`. It provides split-horizon HTTPS routing for the local names under `feeditout.online`:
 
 - `router.feeditout.online` -> `192.168.1.1:80`
 - `qnap.feeditout.online` -> `192.168.1.2:80`
@@ -238,15 +238,19 @@ Caddy runs in the Compose stack as the `caddy` service and listens on host TCP p
 - `syno2.feeditout.online` -> `192.168.1.4:5000`
 - The media applications route through `lan-proxy`, Plex, or Jellyfin on their existing local ports.
 
-Automatic HTTPS is intentionally disabled for this first HTTP transport integration. The Caddy configuration is in `config/caddy/Caddyfile`, and persistent state is stored under `config/caddy/data` and `config/caddy/config`. A trusted wildcard certificate and TCP port `443` can be added later when the Cloudflare DNS-01 credential is available.
+Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’s Encrypt certificate for `*.feeditout.online`. The Cloudflare token is stored only in the ignored, mode-600 file `config/caddy/sensitive/cloudflare.env`. It has only Zone DNS Edit and Zone Read access for `feeditout.online`. Caddy stores its certificate and ACME account state persistently under `config/caddy/data`.
 
-The host setting `/etc/sysctl.d/99-media-center-caddy.conf` sets `net.ipv4.ip_unprivileged_port_start=80` so the rootless Podman stack can publish port `80`. Validate the service with:
+The local Pi-hole split-horizon records point these names to `192.168.1.5`, while public DNS remains managed by Cloudflare. DNS-01 works with this split-horizon arrangement because Caddy uses public resolver `1.1.1.1` for challenge propagation. HTTP requests redirect to HTTPS automatically. The UDP `443` mapping enables HTTP/3.
+
+The host setting `/etc/sysctl.d/99-media-center-caddy.conf` sets `net.ipv4.ip_unprivileged_port_start=80` so the rootless Podman stack can publish ports `80` and `443`. Validate the service with:
 
 ```bash
 podman ps --filter name=caddy
-curl -H 'Host: sonarr.feeditout.online' http://127.0.0.1/
+curl -I https://sonarr.feeditout.online/
 podman logs --tail 100 caddy
 ```
+
+If the Cloudflare token must be replaced, update `config/caddy/sensitive/cloudflare.env` with mode `600`, then recreate only Caddy with the normal user service or direct container start procedure. Do not commit this file.
 
 To search **recently aired** missing episodes on a schedule (cron every few hours is reasonable):
 
