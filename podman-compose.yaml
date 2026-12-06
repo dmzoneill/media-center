@@ -465,7 +465,7 @@ services:
   cloudflare:
     <<: *selinux
     container_name: cloudflare
-    image: docker.io/cloudflare/cloudflared:latest
+    image: docker.io/cloudflare/cloudflared:2026.12.0
     env_file: .env
     network_mode: host # run on host network namespace
     command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file /etc/cloudflared/token
