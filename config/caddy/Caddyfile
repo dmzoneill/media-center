@@ -1,7 +1,6 @@
 {
 	auto_https off
 	admin off
-	debug
 }
 
 # Plain HTTP health endpoint for the container healthcheck.
