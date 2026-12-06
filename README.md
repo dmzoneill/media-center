@@ -16,6 +16,29 @@ Media center over WireGuard, run with Podman.
 
 Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. `lan-proxy` sits on `vpnnet` and publishes the *arr UIs (Sonarr 8989, Radarr 7878, and the rest) so LAN, Tailscale, and Cloudflare keep working when the VPN container recreates. Plex and Jellyfin are also off that namespace: playback uses the LAN and the home WAN IP. Cloudflare stays on the host network. Start Leecharr from this compose only. The sibling leecharr compose binds 7889 on its own network and knocks those UIs offline.
 
+### VPN endpoint and 502 recovery
+
+The WireGuard source file keeps the AirVPN hostname endpoint, but `config/vpn/wireguard-entrypoint.sh` resolves its IPv4 address before calling `wg setconf`. This avoids startup failures when the local Podman DNS resolver returns an A record but refuses AAAA queries. The source hostname remains unchanged, so the endpoint can be refreshed normally.
+
+If the VPN container is recreated, recreate the VPN-bound applications into the current namespace before testing their HTTPS routes. Avoid a full forced Compose recreation because these services use `network_mode: service:vpn`:
+
+```bash
+podman-compose up -d --no-deps --force-recreate vpn
+podman-compose up -d --no-deps --force-recreate \
+  sonarr radarr jackett lidarr leecharr seedarr prowlarr
+```
+
+Wait for the applications to become healthy, then verify the proxy and routes:
+
+```bash
+for port in 8989 7878 9117 8686 7889 9898 9696; do
+  curl -I --max-time 5 "http://127.0.0.1:${port}/"
+done
+curl -I --max-time 10 https://seedarr.feeditout.online/
+```
+
+A Caddy `502` on these hostnames usually means the app containers still reference an old VPN namespace, or the VPN namespace is not healthy. Check `podman inspect <app> --format '{{.HostConfig.NetworkMode}}'` against the current VPN container ID, then inspect `podman logs caddy` for the affected upstream.
+
 ## Basic Overview
 
 ![Alt text](/doc/image/overview.png?raw=true "Overview")

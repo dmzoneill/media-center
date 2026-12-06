@@ -44,9 +44,47 @@ ADDR_IP=${ADDR%%/*}
 LINKNET=$(ip -4 route show dev "$IF" scope link | awk 'NR==1 {print $1}')
 
 install -d -m 700 /run/wg
-grep -E -v '^[[:space:]]*DNS[[:space:]]*=' "$CONF" > /run/wg/wg0.conf
-chmod 600 /run/wg/wg0.conf
-wg-quick strip /run/wg/wg0.conf > /run/wg/wg0.strip
+WG_CONF=/run/wg/wg0.conf
+grep -E -v '^[[:space:]]*DNS[[:space:]]*=' "$CONF" > "$WG_CONF"
+chmod 600 "$WG_CONF"
+
+# wg setconf may try both A and AAAA lookups for a hostname endpoint. The
+# local Podman DNS intentionally refuses AAAA, so resolve the endpoint's A
+# record first and give WireGuard an IPv4 literal while retaining the hostname
+# in the source configuration for future refreshes.
+endpoint=$(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$WG_CONF" | head -n 1 | tr -d ' ')
+case "$endpoint" in
+    \[*\]:*)
+        endpoint_host=${endpoint#\[}
+        endpoint_host=${endpoint_host%%\]*}
+        endpoint_port=${endpoint##*:}
+        ;;
+    *:*)
+        endpoint_host=${endpoint%:*}
+        endpoint_port=${endpoint##*:}
+        ;;
+    *)
+        endpoint_host=""
+        endpoint_port=""
+        ;;
+esac
+case "$endpoint_host" in
+    ""|*[!A-Za-z0-9.-]*) ;;
+    *[!0-9.]* )
+        endpoint_ip=$(getent ahostsv4 "$endpoint_host" | awk 'NR == 1 {print $1}')
+        if [ -n "$endpoint_ip" ] && [ -n "$endpoint_port" ]; then
+            awk -v replacement="$endpoint_ip:$endpoint_port" '
+                /^[[:space:]]*Endpoint[[:space:]]*=/ {
+                    sub(/=.*/, "= " replacement)
+                }
+                { print }
+            ' "$WG_CONF" > /run/wg/wg0.resolved.conf
+            mv /run/wg/wg0.resolved.conf "$WG_CONF"
+        fi
+        ;;
+esac
+
+wg-quick strip "$WG_CONF" > /run/wg/wg0.strip
 chmod 600 /run/wg/wg0.strip
 
 if ip link show wg0 >/dev/null 2>&1; then
