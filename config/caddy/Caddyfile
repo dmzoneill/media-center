@@ -1,0 +1,63 @@
+{
+	auto_https off
+	admin off
+	debug
+}
+
+# Plain HTTP health endpoint for the container healthcheck.
+:80 {
+	respond /healthz 200
+	respond 404
+}
+
+http://router.feeditout.online {
+	reverse_proxy http://192.168.1.1:80
+}
+
+http://qnap.feeditout.online {
+	reverse_proxy http://192.168.1.2:80
+}
+
+http://syno1.feeditout.online {
+	reverse_proxy http://192.168.1.3:5000
+}
+
+http://syno2.feeditout.online {
+	reverse_proxy http://192.168.1.4:5000
+}
+
+http://sonarr.feeditout.online {
+	reverse_proxy http://lan-proxy:8989
+}
+
+http://radarr.feeditout.online {
+	reverse_proxy http://lan-proxy:7878
+}
+
+http://jackett.feeditout.online {
+	reverse_proxy http://lan-proxy:9117
+}
+
+http://lidarr.feeditout.online {
+	reverse_proxy http://lan-proxy:8686
+}
+
+http://leecharr.feeditout.online {
+	reverse_proxy http://lan-proxy:7889
+}
+
+http://seedarr.feeditout.online {
+	reverse_proxy http://lan-proxy:9898
+}
+
+http://prowlarr.feeditout.online {
+	reverse_proxy http://lan-proxy:9696
+}
+
+http://plex.feeditout.online {
+	reverse_proxy http://plex:32400
+}
+
+http://jellyfin.feeditout.online {
+	reverse_proxy http://jellyfin:8096
+}

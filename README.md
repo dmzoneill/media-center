@@ -228,6 +228,26 @@ make sonarr-indexer-audit
 # KEEP=iptorrents,therarbg,thepiratebay TRIM=1 make sonarr-indexer-audit
 ```
 
+## Caddy HTTP reverse proxy
+
+Caddy runs in the Compose stack as the `caddy` service and listens on host TCP port `80`. It provides plain HTTP host-based routing for the local split-horizon names under `feeditout.online`:
+
+- `router.feeditout.online` -> `192.168.1.1:80`
+- `qnap.feeditout.online` -> `192.168.1.2:80`
+- `syno1.feeditout.online` -> `192.168.1.3:5000`
+- `syno2.feeditout.online` -> `192.168.1.4:5000`
+- The media applications route through `lan-proxy`, Plex, or Jellyfin on their existing local ports.
+
+Automatic HTTPS is intentionally disabled for this first HTTP transport integration. The Caddy configuration is in `config/caddy/Caddyfile`, and persistent state is stored under `config/caddy/data` and `config/caddy/config`. A trusted wildcard certificate and TCP port `443` can be added later when the Cloudflare DNS-01 credential is available.
+
+The host setting `/etc/sysctl.d/99-media-center-caddy.conf` sets `net.ipv4.ip_unprivileged_port_start=80` so the rootless Podman stack can publish port `80`. Validate the service with:
+
+```bash
+podman ps --filter name=caddy
+curl -H 'Host: sonarr.feeditout.online' http://127.0.0.1/
+podman logs --tail 100 caddy
+```
+
 To search **recently aired** missing episodes on a schedule (cron every few hours is reasonable):
 
 ```
