@@ -1,0 +1,22 @@
+[Unit]
+Description=Media center stack (WireGuard first, then apps)
+Documentation=file://@MEDIA_CENTER_DIR@/README.md
+Wants=network-online.target
+After=network-online.target
+Wants=podman-user-wait-network-online.service
+After=podman-user-wait-network-online.service
+Wants=podman.socket
+After=podman.socket
+Wants=podman-restart.service
+After=podman-restart.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory=@MEDIA_CENTER_DIR@
+ExecStart=@MEDIA_CENTER_DIR@/scripts/start-on-boot.sh
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

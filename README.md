@@ -144,6 +144,19 @@ Bring it up
 make up
 ```
 
+## Boot
+`restart: unless-stopped` only restarts a container that dies while this user session is already running. Rootless Podman does not bring the stack up after a reboot on its own.
+
+```
+make enable-boot
+```
+
+That turns on linger for your user, enables the Podman API socket, and installs a user systemd unit. After a reboot you do not need to log in or run `make up`. WireGuard starts first, then the rest of the stack. `make down` removes the containers, so they will not return until you run `make up` again.
+
+```
+make disable-boot
+```
+
 ## Port forwarding
 
 You can use whatever ports you want externally, but internally all the services use 127.0.0.1 and their default port.

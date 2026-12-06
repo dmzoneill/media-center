@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit enable-boot disable-boot
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -153,6 +153,32 @@ compose-up: compose-socket
 			rm -f "$$up_log"; \
 		fi; \
 	fi
+
+USER_SYSTEMD_DIR := $(HOME)/.config/systemd/user
+
+# Rootless Podman does not start unless-stopped containers on boot unless the
+# user systemd instance is lingering and a unit starts them. VPN-linked apps
+# must wait for wg0, so we start WireGuard first instead of relying on
+# podman-restart's unordered start --all.
+enable-boot:
+	@chmod +x $(CWD)/scripts/start-on-boot.sh
+	sudo loginctl enable-linger $(WHOAMI)
+	@mkdir -p $(USER_SYSTEMD_DIR)
+	sed 's#@MEDIA_CENTER_DIR@#$(CWD)#g' $(CWD)/systemd/media-center.service.in > $(USER_SYSTEMD_DIR)/media-center.service
+	systemctl --user daemon-reload
+	systemctl --user enable --now podman.socket
+	systemctl --user enable podman-restart.service
+	systemctl --user enable --now media-center.service
+	@echo "Linger=$$(loginctl show-user $(WHOAMI) -p Linger --value)"
+	@systemctl --user is-enabled podman.socket podman-restart.service media-center.service
+	@systemctl --user --no-pager --full status media-center.service | head -20
+
+disable-boot:
+	- systemctl --user disable --now media-center.service
+	- systemctl --user disable podman-restart.service
+	@rm -f $(USER_SYSTEMD_DIR)/media-center.service
+	systemctl --user daemon-reload
+	@echo "Linger left on so other user services can still start at boot. Run: sudo loginctl disable-linger $(WHOAMI)"
 
 up: build up-sync-config media-links compose-up up-wait-vpn
 
