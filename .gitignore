@@ -53,3 +53,7 @@ config/leecharr/leecharr.db*
 config/caddy/data/
 config/caddy/config/
 config/caddy/sensitive/
+config/tdarr/server/
+config/tdarr/configs/
+config/tdarr/logs/
+home/tdarr-cache/

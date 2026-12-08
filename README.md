@@ -14,7 +14,7 @@ short-name-mode does not prompt.
 
 Media center over WireGuard, run with Podman.
 
-Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. `lan-proxy` sits on `vpnnet` and publishes the *arr UIs (Sonarr 8989, Radarr 7878, and the rest) so LAN, Tailscale, and Cloudflare keep working when the VPN container recreates. Plex and Jellyfin are also off that namespace: playback uses the LAN and the home WAN IP. Cloudflare stays on the host network. Start Leecharr from this compose only. The sibling leecharr compose binds 7889 on its own network and knocks those UIs offline.
+Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. `lan-proxy` sits on `vpnnet` and publishes the *arr and Tdarr UIs so LAN, Tailscale, and Cloudflare keep working when the VPN container recreates. Plex and Jellyfin are also off that namespace: playback uses the LAN and the home WAN IP. Cloudflare stays on the host network. Start Leecharr from this compose only. The sibling leecharr compose binds 7889 on its own network and knocks those UIs offline.
 
 ### VPN endpoint and 502 recovery
 
@@ -242,7 +242,7 @@ Settings worth checking:
 
 - **Delay profile** should prefer **torrent** when all indexers are Prowlarr/Torznab (no Usenet). A Usenet-first delay profile can mislead even when delays are zero.
 - **Indexer backoff** after timeouts looks like nothing is searching (`0 active indexers`). Trim failing Prowlarr indexers and clear backoff when needed.
-- **Too many indexers** slows everything. This stack had **23** Prowlarr indexers in Sonarr (mostly anime/archive sites) while Prowlarr runs **~48**. Every season search fans out one HTTP call per indexer; Sonarr waits on the slowest (~100s timeout each). Logs showed **3–4 minutes per episode** and **15+ minutes per season** under load, plus Prowlarr **429** backoff when failures stack. RSS pulled **~800–1100** releases every 15 minutes. For US live-action TV, keep roughly **5–8** reliable indexers (e.g. private tracker, RARBG mirror, TPB, showRSS, knaben). In Prowlarr, disable sync to Sonarr for anime-only indexers; use a `tv` tag if you split anime to Jellyfin’s library.
+- **Too many indexers** slows everything. Every season search fans out one HTTP call per indexer; Sonarr waits on the slowest (~100s timeout each). Keep roughly **5–8** reliable indexers for the active TV and movie workflows, and remove failing or irrelevant definitions from Prowlarr. This keeps RSS load and Prowlarr `429` backoff under control.
 
 Audit (dry run) or trim Sonarr indexers outside a keep list:
 
@@ -283,4 +283,16 @@ make sonarr-search-recent
 ```
 
 ## Jellyfin
-Jellyfin listens on port 8096 on `vpnnet`, not the VPN namespace. Media folders are the same ones Plex uses, plus anime, books, and comics. The admin account is in `config/jellyfin/sensitive/account`.
+Jellyfin listens on port 8096 on `vpnnet`, not the VPN namespace. Media folders are the same ones Plex uses, plus books and comics. The admin account is in `config/jellyfin/sensitive/account`.
+
+## Tdarr
+Tdarr is part of the default compose stack. The Web UI is available at `tdarr.feeditout.online` through Caddy, with the server communication port kept inside the VPN namespace. The node shares the same `/downloads`, `/tv`, `/movies`, `/documentaries`, and `/music` paths as the media services, and uses `./home/tdarr-cache` for temporary work.
+
+The compose definition exposes the host NVIDIA device nodes and enables one GPU worker. The host must have NVIDIA Container Toolkit or an equivalent Podman device setup available for FFmpeg NVENC libraries. Verify the running node with:
+
+```
+make tdarr-gpu-check
+make interop-check
+```
+
+Tdarr authentication should be enabled during first-run setup before exposing the Caddy hostname beyond the trusted LAN.

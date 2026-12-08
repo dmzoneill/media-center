@@ -13,13 +13,6 @@ volumes:
       type: none
       device: /tv
 
-  anime:
-    driver: local
-    driver_opts:
-      o: bind
-      type: none
-      device: /anime
-
   downloads:
     driver: local
     driver_opts:
@@ -375,14 +368,44 @@ services:
   tdarr:
     <<: *selinux
     container_name: tdarr
-    profiles: ["manual"]
     image: docker.io/haveagitgat/tdarr:latest
+    depends_on:
+      vpn:
+        condition: service_healthy
     env_file: .env
-    environment: *puid
+    environment:
+      - PUID=0
+      - PGID=0
+      - TZ=${TZ}
+      - serverIP=0.0.0.0
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=true
+      - inContainer=true
+      - ffmpegVersion=7
+      - nodeName=media-center-gpu
+      - serverURL=http://127.0.0.1:8266
+      - auth=true
+      - openBrowser=false
+      - maxLogSizeMB=10
+      - cronPluginUpdate=
+      - transcodegpuWorkers=1
+      - healthcheckgpuWorkers=1
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - NVIDIA_VISIBLE_DEVICES=all
     network_mode: service:vpn # run on host network namespace
+    devices:
+      - /dev/nvidia0:/dev/nvidia0
+      - /dev/nvidiactl:/dev/nvidiactl
+      - /dev/nvidia-modeset:/dev/nvidia-modeset
+      - /dev/nvidia-uvm:/dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
+      - /dev/dri/renderD128:/dev/dri/renderD128
     volumes:
-      - ./config/tdarr:/config
-      - home:/data # home
+      - ./config/tdarr/server:/app/server
+      - ./config/tdarr/configs:/app/configs
+      - ./config/tdarr/logs:/app/logs
+      - ./home/tdarr-cache:/temp
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
       - movies:/movies # tv shows folder
@@ -451,7 +474,6 @@ services:
       - movies:/movies # movies folder
       - documentaries:/documentaries # documentaries
       - music:/music # music
-      - anime:/anime # anime
       - books:/books # books
       - comics:/comics # comics
     restart: unless-stopped

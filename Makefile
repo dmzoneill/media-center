@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit enable-boot disable-boot
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit interop-check tdarr-gpu-check enable-boot disable-boot
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -15,7 +15,7 @@ CONTAINER_TOOL := podman
 COMPOSE_TOOL := podman-compose
 COMPOSE_FILE := podman-compose.yaml
 COMPOSE_FLAGS := -f $(COMPOSE_FILE) --podman-run-args=--replace --parallel 1
-COMPOSE_STACK_NAMES := vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr plex jellyfin caddy cloudflare
+COMPOSE_STACK_NAMES := vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr tdarr plex jellyfin caddy cloudflare
 # docker-compose 1.29 runs `docker build`. There is no docker CLI here, so give it podman.
 DOCKER_SHIM_DIR := /run/user/$(shell id -u)/media-center-bin
 PODMAN_SOCK := /run/user/$(shell id -u)/podman/podman.sock
@@ -73,12 +73,11 @@ MEDIA_FILMS ?= /smb/films/Entertainment/Films
 MEDIA_TV ?= /smb/tv/Entertainment/Series
 MEDIA_DOCUMENTARIES ?= /smb/tv/Entertainment/Documentaries
 MEDIA_MUSIC ?= /smb/tv/Entertainment/Music
-MEDIA_ANIME ?= /smb/tv/Entertainment/Anime
 MEDIA_BOOKS ?= /smb/tv/Entertainment/Books
 
 media-links:
 	@set -euo pipefail; \
-	for spec in films:$(MEDIA_FILMS) tv:$(MEDIA_TV) documentaries:$(MEDIA_DOCUMENTARIES) music:$(MEDIA_MUSIC) anime:$(MEDIA_ANIME) books:$(MEDIA_BOOKS); do \
+	for spec in films:$(MEDIA_FILMS) tv:$(MEDIA_TV) documentaries:$(MEDIA_DOCUMENTARIES) music:$(MEDIA_MUSIC) books:$(MEDIA_BOOKS); do \
 		dest="/$${spec%%:*}"; src="$${spec#*:}"; \
 		if [ -d "$$src" ]; then \
 			sudo ln -sfn "$$src" "$$dest"; \
@@ -232,6 +231,19 @@ sonarr-indexer-audit:
 	@chmod +x ./scripts/sonarr-indexer-audit.sh
 	@./scripts/sonarr-indexer-audit.sh
 
+interop-check: compose-socket
+	@chmod +x ./scripts/interoperability-smoke-test.sh
+	@./scripts/interoperability-smoke-test.sh
+
+tdarr-gpu-check: compose-socket
+	@set -euo pipefail; \
+		state=$$($(CONTAINER_TOOL) inspect -f '{{.State.Status}}' tdarr 2>/dev/null || echo missing); \
+		test "$$state" = running || { echo "Tdarr is not running (state=$$state)"; exit 1; }; \
+		$(CONTAINER_TOOL) exec tdarr test -e /dev/nvidia0; \
+		encoders=$$($(CONTAINER_TOOL) exec tdarr sh -lc 'command -v tdarr-ffmpeg >/dev/null && tdarr-ffmpeg -hide_banner -encoders 2>/dev/null'); \
+		case "$$encoders" in *h264_nvenc*) ;; *) echo "Tdarr h264_nvenc encoder is unavailable"; exit 1 ;; esac; \
+		echo "Tdarr NVIDIA device and h264_nvenc encoder are available"
+
 clean: down
 	- sudo find . -type d -name "__pycache__" -exec sudo rm -rf {} \;
 	- ${CONTAINER_TOOL} system prune -a -f
@@ -241,7 +253,6 @@ backup-diff:
 	- diff config/radarr/config.xml config/radarr/config.xml.bak
 	- diff config/sonarr/config.xml config/sonarr/config.xml.bak
 	- diff config/lidarr/config.xml config/lidarr/config.xml.bak
-	- diff config/readarr/config.xml config/readarr/config.xml.bak
 	- diff config/jackett/Jackett/ServerConfig.json config/jackett/Jackett/ServerConfig.json.bak
 	- diff config/traktarr/config.json config/traktarr/config.json.bak
 
@@ -250,7 +261,6 @@ backup-config:
 	- cp -vf config/radarr/config.xml config/radarr/config.xml.bak
 	- cp -vf config/sonarr/config.xml config/sonarr/config.xml.bak
 	- cp -vf config/lidarr/config.xml config/lidarr/config.xml.bak
-	- cp -vf config/readarr/config.xml config/readarr/config.xml.bak
 	- cp -vf config/jackett/Jackett/ServerConfig.json config/jackett/Jackett/ServerConfig.json.bak
 	- cp -vf config/traktarr/config.json config/traktarr/config.json.bak
 
@@ -264,7 +274,6 @@ update-config: backup-config
 		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$RADARR_KEY</ApiKey>#g" -i config/radarr/config.xml; \
 		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$SONARR_KEY</ApiKey>#g" -i config/sonarr/config.xml; \
 		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$LIDARR_KEY</ApiKey>#g" -i config/lidarr/config.xml; \
-		sed "s#<ApiKey>.*</ApiKey>#<ApiKey>$$READARR_KEY</ApiKey>#g" -i config/readarr/config.xml; \
 		sed "s#\"APIKey\": \".*\",#\"APIKey\": \"$$JACKETT_KEY\",#g" -i config/jackett/Jackett/ServerConfig.json; \
 		sed "s#\"api_key\": \".*\",#\"api_key\": \"$$SONARR_KEY\",#g" -i config/traktarr/config.json; \
 		sed "s#PlexOnlineToken=\".*?\"#PlexOnlineToken=\"$$PLEX_TOKEN\"#g" -i "config/plex/Library/Application Support/Plex Media Server/Preferences.xml"; \
