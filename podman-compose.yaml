@@ -132,8 +132,6 @@ services:
       - 8989:8989   # sonarr
       - 8686:8686   # lidarr
       - 6767:6767   # bazarr
-      - 8265:8265   # tdarr
-      - 8266:8266   # tdarr
     volumes:
       - ./config/lan-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
     healthcheck:
@@ -364,60 +362,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
-
-  tdarr:
-    <<: *selinux
-    container_name: tdarr
-    image: docker.io/haveagitgat/tdarr:latest
-    depends_on:
-      vpn:
-        condition: service_healthy
-    env_file: .env
-    environment:
-      - PUID=0
-      - PGID=0
-      - TZ=${TZ}
-      - serverIP=0.0.0.0
-      - serverPort=8266
-      - webUIPort=8265
-      - internalNode=true
-      - inContainer=true
-      - ffmpegVersion=7
-      - nodeName=media-center-gpu
-      - serverURL=http://127.0.0.1:8266
-      - auth=true
-      - openBrowser=false
-      - maxLogSizeMB=10
-      - cronPluginUpdate=
-      - transcodegpuWorkers=1
-      - healthcheckgpuWorkers=1
-      - NVIDIA_DRIVER_CAPABILITIES=all
-      - NVIDIA_VISIBLE_DEVICES=all
-    network_mode: service:vpn # run on host network namespace
-    devices:
-      - /dev/nvidia0:/dev/nvidia0
-      - /dev/nvidiactl:/dev/nvidiactl
-      - /dev/nvidia-modeset:/dev/nvidia-modeset
-      - /dev/nvidia-uvm:/dev/nvidia-uvm
-      - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
-      - /dev/dri/renderD128:/dev/dri/renderD128
-    volumes:
-      - ./config/tdarr/server:/app/server
-      - ./config/tdarr/configs:/app/configs
-      - ./config/tdarr/logs:/app/logs
-      - ./home/tdarr-cache:/temp
-      - downloads:/downloads # downloads folder
-      - series:/tv # tv shows folder
-      - movies:/movies # tv shows folder
-      - documentaries:/documentaries # documentaries
-      - music:/music # music
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:8265/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 90s
 
   plex:
     <<: *selinux

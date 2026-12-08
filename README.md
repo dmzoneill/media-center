@@ -14,7 +14,7 @@ short-name-mode does not prompt.
 
 Media center over WireGuard, run with Podman.
 
-Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. `lan-proxy` sits on `vpnnet` and publishes the *arr and Tdarr UIs so LAN, Tailscale, and Cloudflare keep working when the VPN container recreates. Plex and Jellyfin are also off that namespace: playback uses the LAN and the home WAN IP. Cloudflare stays on the host network. Start Leecharr from this compose only. The sibling leecharr compose binds 7889 on its own network and knocks those UIs offline.
+Downloaders, indexers, and *arr apps share the VPN container network namespace (`network_mode: service:vpn`). Their outbound traffic leaves through WireGuard. `lan-proxy` sits on `vpnnet` and publishes the *arr UIs so LAN, Tailscale, and Cloudflare keep working when the VPN container recreates. Plex and Jellyfin are also off that namespace: playback uses the LAN and the home WAN IP. Cloudflare stays on the host network. Start Leecharr from this compose only. The sibling leecharr compose binds 7889 on its own network and knocks those UIs offline.
 
 ### VPN endpoint and 502 recovery
 
@@ -201,8 +201,6 @@ TCP Ports (published by `lan-proxy`, except Plex/Jellyfin which publish their ow
       - 8090:80       # organizr
       - 8686:8686     # lidarr
       - 6767:6767     # bazarr
-      - 8265:8265     # tdarr
-      - 8266:8266     # tdarr
       - 8096:8096     # jellyfin
       - 8920:8920     # jellyfin https
 ```
@@ -284,15 +282,3 @@ make sonarr-search-recent
 
 ## Jellyfin
 Jellyfin listens on port 8096 on `vpnnet`, not the VPN namespace. Media folders are the same ones Plex uses, plus books and comics. The admin account is in `config/jellyfin/sensitive/account`.
-
-## Tdarr
-Tdarr is part of the default compose stack. The Web UI is available at `tdarr.feeditout.online` through Caddy, with the server communication port kept inside the VPN namespace. The node shares the same `/downloads`, `/tv`, `/movies`, `/documentaries`, and `/music` paths as the media services, and uses `./home/tdarr-cache` for temporary work.
-
-The compose definition exposes the host NVIDIA device nodes and enables one GPU worker. The host must have NVIDIA Container Toolkit or an equivalent Podman device setup available for FFmpeg NVENC libraries. Verify the running node with:
-
-```
-make tdarr-gpu-check
-make interop-check
-```
-
-Tdarr authentication should be enabled during first-run setup before exposing the Caddy hostname beyond the trusted LAN.

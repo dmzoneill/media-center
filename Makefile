@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit interop-check tdarr-gpu-check enable-boot disable-boot
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit interop-check enable-boot disable-boot
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -15,7 +15,7 @@ CONTAINER_TOOL := podman
 COMPOSE_TOOL := podman-compose
 COMPOSE_FILE := podman-compose.yaml
 COMPOSE_FLAGS := -f $(COMPOSE_FILE) --podman-run-args=--replace --parallel 1
-COMPOSE_STACK_NAMES := vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr tdarr plex jellyfin caddy cloudflare
+COMPOSE_STACK_NAMES := vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr plex jellyfin caddy cloudflare
 # docker-compose 1.29 runs `docker build`. There is no docker CLI here, so give it podman.
 DOCKER_SHIM_DIR := /run/user/$(shell id -u)/media-center-bin
 PODMAN_SOCK := /run/user/$(shell id -u)/podman/podman.sock
@@ -234,15 +234,6 @@ sonarr-indexer-audit:
 interop-check: compose-socket
 	@chmod +x ./scripts/interoperability-smoke-test.sh
 	@./scripts/interoperability-smoke-test.sh
-
-tdarr-gpu-check: compose-socket
-	@set -euo pipefail; \
-		state=$$($(CONTAINER_TOOL) inspect -f '{{.State.Status}}' tdarr 2>/dev/null || echo missing); \
-		test "$$state" = running || { echo "Tdarr is not running (state=$$state)"; exit 1; }; \
-		$(CONTAINER_TOOL) exec tdarr test -e /dev/nvidia0; \
-		encoders=$$($(CONTAINER_TOOL) exec tdarr sh -lc 'command -v tdarr-ffmpeg >/dev/null && tdarr-ffmpeg -hide_banner -encoders 2>/dev/null'); \
-		case "$$encoders" in *h264_nvenc*) ;; *) echo "Tdarr h264_nvenc encoder is unavailable"; exit 1 ;; esac; \
-		echo "Tdarr NVIDIA device and h264_nvenc encoder are available"
 
 clean: down
 	- sudo find . -type d -name "__pycache__" -exec sudo rm -rf {} \;

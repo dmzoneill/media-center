@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-STACK=(vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr tdarr plex jellyfin caddy cloudflare)
+STACK=(vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr plex jellyfin caddy cloudflare)
 
 log() {
   printf '%s %s\n' "$(date -Is)" "$*"

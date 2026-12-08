@@ -72,15 +72,6 @@
 		reverse_proxy http://lan-proxy:9696
 	}
 
-	@tdarr host tdarr.feeditout.online
-	handle @tdarr {
-		reverse_proxy http://lan-proxy:8265 {
-			header_up Host {host}
-			header_up X-Real-IP {remote}
-			header_up X-Forwarded-For {remote}
-		}
-	}
-
 	@plex host plex.feeditout.online
 	handle @plex {
 		reverse_proxy http://plex:32400

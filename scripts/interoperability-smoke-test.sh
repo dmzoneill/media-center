@@ -29,7 +29,7 @@ check_exec_http() {
     || fail "$c cannot reach $url"
 }
 
-for c in vpn lan-proxy leecharr seedarr jackett sonarr radarr lidarr prowlarr tdarr plex jellyfin caddy cloudflare; do
+for c in vpn lan-proxy leecharr seedarr jackett sonarr radarr lidarr prowlarr plex jellyfin caddy cloudflare; do
   require_running "$c"
 done
 
@@ -45,7 +45,6 @@ for spec in \
   'radarr http://127.0.0.1:7878/ping' \
   'lidarr http://127.0.0.1:8686/ping' \
   'prowlarr http://127.0.0.1:9696/ping' \
-  'tdarr http://127.0.0.1:8265/' \
   'plex http://127.0.0.1:32400/identity' \
   'jellyfin http://127.0.0.1:8096/health'; do
   c="${spec%% *}"
@@ -56,7 +55,7 @@ done
 podman exec caddy wget -qO /dev/null http://127.0.0.1/healthz \
   || fail 'Caddy health endpoint is unavailable'
 
-for c in leecharr sonarr radarr tdarr; do
+for c in leecharr sonarr radarr; do
   podman exec "$c" test -d /downloads \
     || fail "$c cannot see /downloads"
 done
@@ -64,18 +63,6 @@ podman exec leecharr test -d /downloads/incomplete \
   || fail 'Leecharr cannot see /downloads/incomplete'
 podman exec sonarr test -d /downloads/temp \
   || fail 'Sonarr cannot see /downloads/temp'
-for path in /tv /movies /music; do
-  podman exec tdarr test -d "$path" \
-    || fail "Tdarr cannot see $path"
-done
-
-if [ "${CHECK_CADDY_ROUTES:-0}" = 1 ]; then
-  curl -kfsS --max-time 15 \
-    --resolve tdarr.feeditout.online:443:127.0.0.1 \
-    https://tdarr.feeditout.online/ -o /dev/null \
-    || fail 'Caddy Tdarr route is unavailable'
-fi
-
 if [ "$failures" -ne 0 ]; then
   printf '%s interoperability checks failed\n' "$failures" >&2
   exit 1
