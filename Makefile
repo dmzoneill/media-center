@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit interop-check enable-boot disable-boot
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check enable-boot disable-boot
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -192,6 +192,9 @@ down: compose-socket
 
 check: compose-socket
 	$(COMPOSE_TOOL) $(COMPOSE_FLAGS) config
+
+ingress-check:
+	./scripts/check-ingress-contract.sh
 
 # Sonarr import/search need the shared downloads volume and series library mount.
 # A manual `podman run` or partial recreate can leave /downloads empty and trigger

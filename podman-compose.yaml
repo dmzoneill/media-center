@@ -121,17 +121,12 @@ services:
         condition: service_healthy
     networks:
       - vpnnet
+    # Caddy reaches these streams over vpnnet. Only the forward-proxy ports remain
+    # host-published until they have an authenticated TCP ingress replacement.
+    # App traffic still terminates in the VPN namespace.
     ports:
-      - 9898:9898   # seedarr
-      - 7889:7889   # leecharr
       - 3128:3128   # squid
       - 8118:8118   # privoxy
-      - 9117:9117   # jackett
-      - 9696:9696   # prowlarr
-      - 7878:7878   # radarr
-      - 8989:8989   # sonarr
-      - 8686:8686   # lidarr
-      - 6767:6767   # bazarr
     volumes:
       - ./config/lan-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
     healthcheck:

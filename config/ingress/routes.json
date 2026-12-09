@@ -1,0 +1,32 @@
+{
+  "domain": "feeditout.online",
+  "routes": {
+    "router.feeditout.online": {"upstream": "http://192.168.1.1:80", "class": "lan-admin"},
+    "qnap.feeditout.online": {"upstream": "http://192.168.1.2:80", "class": "lan-admin"},
+    "syno1.feeditout.online": {"upstream": "http://192.168.1.3:5000", "class": "lan-admin"},
+    "syno2.feeditout.online": {"upstream": "http://192.168.1.4:5000", "class": "lan-admin"},
+    "sonarr.feeditout.online": {"upstream": "http://lan-proxy:8989", "class": "vpn-http"},
+    "radarr.feeditout.online": {"upstream": "http://lan-proxy:7878", "class": "vpn-http"},
+    "jackett.feeditout.online": {"upstream": "http://lan-proxy:9117", "class": "vpn-http"},
+    "lidarr.feeditout.online": {"upstream": "http://lan-proxy:8686", "class": "vpn-http"},
+    "leecharr.feeditout.online": {"upstream": "http://lan-proxy:7889", "class": "vpn-http"},
+    "seedarr.feeditout.online": {"upstream": "http://lan-proxy:9898", "class": "vpn-http"},
+    "prowlarr.feeditout.online": {"upstream": "http://lan-proxy:9696", "class": "vpn-http"},
+    "plex.feeditout.online": {"upstream": "http://plex:32400", "class": "media-http"},
+    "jellyfin.feeditout.online": {"upstream": "http://jellyfin:8096", "class": "media-http"},
+    "glances.feeditout.online": {"upstream": "http://glances:61208", "class": "monitoring"}
+  },
+  "target_host_ports": ["80/tcp", "443/tcp", "443/udp"],
+  "media_protocol_exceptions": [
+    "32400/tcp",
+    "32410/udp",
+    "32412/udp",
+    "32413/udp",
+    "32414/udp",
+    "8096/tcp",
+    "8920/tcp",
+    "7359/udp",
+    "1900/udp"
+  ],
+  "tcp_proxy_exceptions": ["3128/tcp", "8118/tcp"]
+}

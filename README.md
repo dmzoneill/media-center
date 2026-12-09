@@ -180,30 +180,17 @@ That turns on linger for your user, enables the Podman API socket, and installs 
 make disable-boot
 ```
 
-## Port forwarding
+## Ingress and port exposure
 
-You can use whatever ports you want externally, but internally all the services use 127.0.0.1 and their default port.
-Changing the ports may required changes else where
+HTTP application UIs are reached through Caddy on ports `80` and `443`.
+The `lan-proxy` container still provides the internal bridge from Caddy to
+VPN-bound services, but its Arr and indexer UI ports are no longer published
+on the host. Privoxy `8118/tcp` and Squid `3128/tcp` remain temporary direct
+TCP exceptions until an authenticated TCP ingress is implemented.
 
-TCP Ports (published by `lan-proxy`, except Plex/Jellyfin which publish their own)
-```
-    ports:
-      - 7889:7889     # leecharr webui
-      - 3128:3128     # squid
-      - 8118:8118     # privoxy
-      - 6881:6881/udp # bittorrent
-      - 9091:9091     # transmission webui 
-      - 51413:51413   # transmission thin-client
-      - 9117:9117     # jacket
-      - 7878:7878     # radarr
-      - 7879:7879     # documentaries
-      - 8989:8989     # sonarr
-      - 8090:80       # organizr
-      - 8686:8686     # lidarr
-      - 6767:6767     # bazarr
-      - 8096:8096     # jellyfin
-      - 8920:8920     # jellyfin https
-```
+Plex and Jellyfin retain their native media and discovery mappings for now.
+See `config/ingress/routes.json` for the route inventory and intentional port
+exceptions. Run `make ingress-check` after changing Caddy or Compose ports.
 
 ## Other services?
 Services with `profiles: ["manual"]` stay stopped. Remove that key from podman-compose.yaml to start one.
