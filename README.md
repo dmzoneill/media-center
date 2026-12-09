@@ -260,7 +260,8 @@ Pi-hole is proxied through Caddy at `pihole.feeditout.online`. Caddy sends the
 LAN origin Host header (`192.168.1.13`) upstream because the current Pi-hole
 web service rejects the public hostname. The Cloudflare published application
 should therefore use the Caddy origin `https://192.168.1.5:443` with
-`pihole.feeditout.online` as the origin server name.
+`pihole.feeditout.online` as the origin server name. Requests to `/` redirect
+to Pi-hole's `/admin/` UI.
 
 ### Cloudflare Tunnel origin
 

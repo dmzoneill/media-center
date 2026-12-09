@@ -29,6 +29,7 @@
 
 	@pihole host pihole.feeditout.online
 	handle @pihole {
+		redir / /admin/ 302
 		reverse_proxy http://192.168.1.13 {
 			# Pi-hole currently rejects the public hostname as an unknown Host.
 			header_up Host 192.168.1.13
