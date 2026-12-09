@@ -362,11 +362,12 @@ The provisioned dashboard series is:
 SNMPv3 credentials are read from the ignored mode-600 file
 `config/snmp/sensitive/snmp.env`. The checked-in exporter configuration uses the
 official Synology module and monitors `192.168.1.3` as `syno1` and `192.168.1.4`
-as `syno2`. The SNMP exporter is intentionally internal only. If a NAS reports
-SNMP authentication failures, verify that its DSM SNMPv3 authentication protocol
-is SHA and that privacy is disabled, or update the local auth profile to match the
-NAS without committing credentials. The `synology` Prometheus target should show
-one target per NAS, and `make integration-check` validates exporter health.
+as `syno2`. The exporter is intentionally internal only. The current NAS
+profiles use SHA for `syno1` and MD5 for `syno2`, both with `authNoPriv`, because
+those are the protocols accepted by the live devices. Prefer changing `syno2`
+to SHA in DSM and then removing the MD5 profile from `config/snmp/snmp.yml`.
+If a NAS reports authentication failures, verify its DSM SNMPv3 username,
+password, authentication protocol, security level, and privacy settings.
 
 Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the existing
 Grafana file provider. They are read-only and use the provisioned Prometheus datasource.

@@ -6,6 +6,13 @@ auths:
     password: ${SNMPV3_AUTH_PASSWORD}
     auth_protocol: SHA
     priv_protocol: AES
+  synology_v3_md5:
+    version: 3
+    username: ${SNMPV3_USERNAME}
+    security_level: authNoPriv
+    password: ${SNMPV3_AUTH_PASSWORD}
+    auth_protocol: MD5
+    priv_protocol: AES
 modules:
   synology:
     walk:

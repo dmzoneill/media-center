@@ -43,10 +43,16 @@ scrape_configs:
       - targets: [192.168.1.3]
         labels:
           device: syno1
+          auth_profile: synology_v3
       - targets: [192.168.1.4]
         labels:
           device: syno2
+          auth_profile: synology_v3_md5
     relabel_configs:
+      - source_labels: [auth_profile]
+        target_label: __param_auth
+      - regex: auth_profile
+        action: labeldrop
       - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
