@@ -190,7 +190,9 @@ TCP exceptions, bound to `192.168.1.5` only, until an authenticated TCP ingress
 is implemented. Squid now permits only private/LAN client ranges and Privoxy's
 web action editor is disabled.
 
-Plex and Jellyfin retain their native media and discovery mappings for now.
+Plex and Jellyfin retain their native media and discovery mappings for now, but
+those exception ports are bound to the LAN address `192.168.1.5` instead of all
+host interfaces. Their browser and API traffic still goes through Caddy.
 See `config/ingress/routes.json` for the route inventory and intentional port
 exceptions. Run `make ingress-check` after changing Caddy or Compose ports.
 
