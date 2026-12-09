@@ -5,6 +5,7 @@
   "routes": {
     "router.feeditout.online": {"upstream": "http://192.168.1.1:80", "class": "lan-admin"},
     "qnap.feeditout.online": {"upstream": "http://192.168.1.2:80", "class": "lan-admin"},
+    "pihole.feeditout.online": {"upstream": "http://192.168.1.13", "class": "lan-admin"},
     "syno1.feeditout.online": {"upstream": "http://192.168.1.3:5000", "class": "lan-admin"},
     "syno2.feeditout.online": {"upstream": "http://192.168.1.4:5000", "class": "lan-admin"},
     "sonarr.feeditout.online": {"upstream": "http://lan-proxy:8989", "class": "vpn-http"},

@@ -27,6 +27,14 @@
 		reverse_proxy http://192.168.1.2:80
 	}
 
+	@pihole host pihole.feeditout.online
+	handle @pihole {
+		reverse_proxy http://192.168.1.13 {
+			# Pi-hole currently rejects the public hostname as an unknown Host.
+			header_up Host 192.168.1.13
+		}
+	}
+
 	@syno1 host syno1.feeditout.online
 	handle @syno1 {
 		reverse_proxy http://192.168.1.3:5000

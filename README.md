@@ -246,6 +246,7 @@ Caddy runs in the Compose stack as the `caddy` service and now listens on host T
 
 - `router.feeditout.online` -> `192.168.1.1:80`
 - `qnap.feeditout.online` -> `192.168.1.2:80`
+- `pihole.feeditout.online` -> `192.168.1.13:80`
 - `syno1.feeditout.online` -> `192.168.1.3:5000`
 - `syno2.feeditout.online` -> `192.168.1.4:5000`
 - The media applications route through `lan-proxy`, Plex, or Jellyfin on their existing local ports.
@@ -254,6 +255,12 @@ Caddy runs in the Compose stack as the `caddy` service and now listens on host T
 Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’s Encrypt certificate for `*.feeditout.online`. The Cloudflare token is stored only in the ignored, mode-600 file `config/caddy/sensitive/cloudflare.env`. It has only Zone DNS Edit and Zone Read access for `feeditout.online`. Caddy stores its certificate and ACME account state persistently under `config/caddy/data`.
 
 The local Pi-hole split-horizon records point these names to `192.168.1.5`, while public DNS remains managed by Cloudflare. DNS-01 works with this split-horizon arrangement because Caddy uses public resolver `1.1.1.1` for challenge propagation. HTTP requests redirect to HTTPS automatically. The UDP `443` mapping enables HTTP/3.
+
+Pi-hole is proxied through Caddy at `pihole.feeditout.online`. Caddy sends the
+LAN origin Host header (`192.168.1.13`) upstream because the current Pi-hole
+web service rejects the public hostname. The Cloudflare published application
+should therefore use the Caddy origin `https://192.168.1.5:443` with
+`pihole.feeditout.online` as the origin server name.
 
 ### Cloudflare Tunnel origin
 
