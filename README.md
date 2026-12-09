@@ -275,6 +275,37 @@ verification enabled. Apply the existing Access policy before adding each
 public hostname. The expected origin and local DNS target are recorded in
 `config/ingress/routes.json`.
 
+#### Protect with Access
+
+The `home` Tunnel uses the wildcard self-hosted Access application named
+`feeditout` for `*.feeditout.online`. Protect with Access is enabled on every
+HTTP(S) published hostname in the remote Tunnel configuration. `cloudflared`
+validates the Access JWT before forwarding the request to Caddy, so Caddy does
+not need to parse or trust Cloudflare identity headers. The SSH route remains
+under its separate SSH Access application.
+
+This setting is managed in Cloudflare because the Tunnel uses `config_src:
+cloudflare`. If it must be recreated through the API, use the existing Access
+application's Team name and AUD tag with this origin request setting:
+
+```yaml
+originRequest:
+  access:
+    required: true
+    teamName: feeditout
+    audTag:
+      - <wildcard-access-application-audience-tag>
+```
+
+Do not commit API tokens, Tunnel tokens, or other Cloudflare secrets. Keep any
+short-lived API token in a local mode-600 file outside the repository. Public
+unauthenticated requests should redirect to Cloudflare Access, while local
+requests that resolve split-horizon DNS to Caddy intentionally remain on the
+trusted-LAN path.
+
+The expected origin and local DNS target are recorded in
+`config/ingress/routes.json`.
+
 Do not use the Caddy origin for Privoxy or Squid until an authenticated TCP
 route has been designed. Those services remain LAN-only exceptions for now.
 
