@@ -1,0 +1,14 @@
+{
+  "title": "Media Center Container Resources",
+  "uid": "media-center-containers",
+  "output": "container-resources.json",
+  "description": "Container state, CPU, memory, network throughput, and process pressure.",
+  "sections": [
+    "container-resources.json"
+  ],
+  "tags": [
+    "media-center",
+    "containers",
+    "monitoring"
+  ]
+}

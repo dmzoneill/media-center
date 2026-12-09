@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check monitoring-check integration-check enable-boot disable-boot
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check monitoring-check integration-check grafana-compile grafana-validate enable-boot disable-boot
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -243,12 +243,13 @@ monitoring-check: compose-socket
 	@./scripts/monitoring-integration-test.sh
 
 grafana-compile:
+	@find config/grafana/dashboards -maxdepth 1 -type f -name '*.json' -delete
 	@./scripts/compile-grafana-dashboard.py
-	@python3 -m json.tool config/grafana/dashboards/media-center.json >/dev/null
-	@echo 'Compiled Grafana dashboard: config/grafana/dashboards/media-center.json'
+	@for dashboard in config/grafana/dashboards/*.json; do python3 -m json.tool "$$dashboard" >/dev/null; done
+	@echo 'Compiled focused Grafana dashboards under config/grafana/dashboards/'
 
 grafana-validate: grafana-compile
-	@python3 -c 'import json; from pathlib import Path; d=json.loads(Path("config/grafana/dashboards/media-center.json").read_text()); rows=[x for x in d.get("panels", []) if x.get("type")=="row"]; panels=sum(len(x.get("panels", [])) for x in rows); assert rows and panels, "compiled dashboard has no sections or panels"; print(f"Grafana dashboard validation passed: {len(rows)} sections, {panels} panels")'
+	@./scripts/validate-grafana-dashboards.py
 
 integration-check: check ingress-check interop-check monitoring-check
 

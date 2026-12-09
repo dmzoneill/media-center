@@ -378,28 +378,41 @@ to SHA in DSM and then removing the MD5 profile from `config/snmp/snmp.yml`.
 If a NAS reports authentication failures, verify its DSM SNMPv3 username,
 password, authentication protocol, security level, and privacy settings.
 
-Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the existing
-Grafana file provider. The repository provisions one generated dashboard,
-`media-center.json`. Its source sections live in
-`config/grafana/dashboard-sections/`, with one JSON file per operational area.
-Do not hand-edit the generated dashboard. To add or change a section:
+Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the
+existing Grafana file provider. The repository now provisions focused dashboards
+instead of one oversized dashboard. Their source sections live in
+`config/grafana/dashboard-sections/`, while
+`config/grafana/dashboard-manifests/` defines which sections belong to each
+dashboard:
+
+- `executive-overview.json`: high-signal landing page
+- `fleet-health.json`: services, targets, and exporter reachability
+- `edge-and-ingress.json`: Cloudflare, Caddy, probes, and certificates
+- `host-and-storage.json`: host capacity and media storage
+- `container-resources.json`: container resource usage
+- `monitoring-control-plane.json`: Prometheus, Grafana, and Alertmanager
+- `pihole.json`: Pi-hole DNS and Raspberry Pi host telemetry
+- `synology.json`: both Synology NAS devices and SNMPv3 metrics
+
+Do not hand-edit generated dashboard files. To add or change a section:
 
 1. Copy or edit one section file under `config/grafana/dashboard-sections/`.
 2. Keep its top-level `title`, optional `description`, and `panels` array.
-3. Use the existing Prometheus datasource UID `prometheus` and validate PromQL
+3. Add the section filename to the appropriate manifest, or create a new
+   manifest with a unique `title`, `uid`, `output`, and `sections` array.
+4. Use the existing Prometheus datasource UID `prometheus` and validate PromQL
    against the live Prometheus API when adding a target.
-4. Run `make grafana-validate` to compile and validate the single dashboard.
-5. Recreate Grafana, or restart it through the normal Compose workflow, to load
-   the generated file.
+5. Run `make grafana-validate` to regenerate and validate every dashboard.
+6. Recreate Grafana, or restart it through the normal Compose workflow, to load
+   the generated files.
 
-The compiler is `scripts/compile-grafana-dashboard.py`. It sorts source files,
-creates native Grafana section rows, assigns stable panel IDs, normalizes the
-layout into two columns, and writes the generated artifact atomically from the
-source model. The executive section includes state timelines, gauges, pie
-charts, a notification-latency heatmap, alert annotations, and exception-first
-tables in addition to time-series panels. `make grafana-compile` is available
-when only regeneration is needed. Additions should be made to section files,
-not to the generated JSON.
+The compiler is `scripts/compile-grafana-dashboard.py`. It reads every manifest,
+creates native Grafana section rows, assigns stable panel IDs, normalizes each
+layout into two columns, and writes each generated artifact atomically. Every
+dashboard includes a Grafana dashboard switcher so operators can move between
+focused views without returning to the home page. `make grafana-compile` is
+available when only regeneration is needed. Generated files are disposable and
+must not be edited directly.
 
 
 The default Alertmanager receiver is intentionally a no-op until an operator

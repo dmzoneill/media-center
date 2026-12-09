@@ -1,0 +1,16 @@
+{
+  "title": "Media Center Pi-hole DNS",
+  "uid": "media-center-pihole",
+  "output": "pihole.json",
+  "description": "Pi-hole DNS behavior and the Raspberry Pi host running the service.",
+  "sections": [
+    "pihole-dns.json",
+    "pihole-host.json"
+  ],
+  "tags": [
+    "media-center",
+    "pihole",
+    "dns",
+    "monitoring"
+  ]
+}

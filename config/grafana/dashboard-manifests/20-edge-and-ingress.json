@@ -1,0 +1,16 @@
+{
+  "title": "Media Center Edge and Ingress",
+  "uid": "media-center-edge",
+  "output": "edge-and-ingress.json",
+  "description": "Cloudflare Tunnel, Caddy routes, endpoint probes, response codes, and certificate lifetime.",
+  "sections": [
+    "edge-tunnel-slo.json",
+    "ingress-endpoints.json"
+  ],
+  "tags": [
+    "media-center",
+    "edge",
+    "ingress",
+    "monitoring"
+  ]
+}

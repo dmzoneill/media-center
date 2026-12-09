@@ -1,0 +1,15 @@
+{
+  "title": "Media Center Monitoring Control Plane",
+  "uid": "media-center-control-plane",
+  "output": "monitoring-control-plane.json",
+  "description": "Prometheus, Grafana, Alertmanager, exporter scrape health, rules, and notifications.",
+  "sections": [
+    "monitoring-stack-health.json",
+    "alerting-rules.json"
+  ],
+  "tags": [
+    "media-center",
+    "monitoring",
+    "control-plane"
+  ]
+}

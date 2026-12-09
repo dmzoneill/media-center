@@ -1,0 +1,16 @@
+{
+  "title": "Media Center Host and Storage",
+  "uid": "media-center-host-storage",
+  "output": "host-and-storage.json",
+  "description": "Host capacity, filesystem health, media storage, disk I/O, and read-only state.",
+  "sections": [
+    "host-and-storage-deep-dive.json",
+    "storage-media.json"
+  ],
+  "tags": [
+    "media-center",
+    "host",
+    "storage",
+    "monitoring"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Media Center Synology NAS",
+  "uid": "media-center-synology",
+  "output": "synology.json",
+  "description": "SNMPv3 reachability, system health, storage pools, RAID, SMART, and device temperatures.",
+  "sections": [
+    "synology-nas.json"
+  ],
+  "tags": [
+    "media-center",
+    "synology",
+    "nas",
+    "monitoring"
+  ]
+}

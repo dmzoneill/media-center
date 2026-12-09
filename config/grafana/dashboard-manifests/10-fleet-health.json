@@ -1,0 +1,14 @@
+{
+  "title": "Media Center Fleet Health",
+  "uid": "media-center-fleet",
+  "output": "fleet-health.json",
+  "description": "Service map, target inventory, exporter reachability, and platform health.",
+  "sections": [
+    "fleet-health.json"
+  ],
+  "tags": [
+    "media-center",
+    "fleet",
+    "monitoring"
+  ]
+}

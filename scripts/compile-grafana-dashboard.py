@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile modular Grafana dashboard sections into one provisioned dashboard."""
+"""Compile modular Grafana dashboard sections into focused dashboards."""
 from __future__ import annotations
 
 import argparse
@@ -10,11 +10,16 @@ import tempfile
 from pathlib import Path
 
 
-def load_sections(source_dir: Path) -> list[dict]:
+def load_sections(source_dir: Path, names: list[str] | None = None) -> list[dict]:
     sections = []
-    for path in sorted(source_dir.rglob("*.json")):
+    paths = [source_dir / name for name in names] if names else sorted(source_dir.rglob("*.json"))
+    for path in paths:
+        if path.suffix != ".json":
+            path = path.with_suffix(".json")
         if path.name.startswith("."):
             continue
+        if not path.is_file():
+            raise ValueError(f"missing dashboard section: {path}")
         data = json.loads(path.read_text())
         panels = data.get("panels")
         if not isinstance(panels, list):
@@ -64,7 +69,13 @@ def layout_section(panels: list[dict]) -> tuple[list[dict], int]:
     return placed, max(left_y, right_y, 1)
 
 
-def compile_dashboard(sections: list[dict], title: str, uid: str) -> dict:
+def compile_dashboard(
+    sections: list[dict],
+    title: str,
+    uid: str,
+    description: str = "",
+    tags: list[str] | None = None,
+) -> dict:
     rows = []
     dashboard_y = 0
     next_id = 1
@@ -107,7 +118,19 @@ def compile_dashboard(sections: list[dict], title: str, uid: str) -> dict:
         "panels": rows,
         "refresh": "30s",
         "schemaVersion": 39,
-        "tags": ["media-center", "compiled", "monitoring"],
+        "tags": tags or ["media-center", "compiled", "monitoring"],
+        "description": description,
+        "links": [
+            {
+                "asDropdown": True,
+                "icon": "external link",
+                "includeVars": True,
+                "keepTime": True,
+                "tags": ["media-center"],
+                "title": "Media Center dashboards",
+                "type": "dashboards",
+            }
+        ],
         "templating": {
             "list": [
                 {
@@ -142,21 +165,73 @@ def compile_dashboard(sections: list[dict], title: str, uid: str) -> dict:
     }
 
 
+def load_manifest(path: Path) -> dict:
+    manifest = json.loads(path.read_text())
+    for key in ("title", "uid", "sections"):
+        if key not in manifest:
+            raise ValueError(f"{path}: missing manifest field {key!r}")
+    if not isinstance(manifest["sections"], list) or not manifest["sections"]:
+        raise ValueError(f"{path}: sections must be a non-empty array")
+    return manifest
+
+
+def write_dashboard(output: Path, dashboard: dict) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(dashboard, indent=2) + "\n"
+    with tempfile.NamedTemporaryFile(
+        "w", dir=output.parent, prefix=f".{output.name}.", delete=False
+    ) as handle:
+        handle.write(payload)
+        temporary = Path(handle.name)
+    os.replace(temporary, output)
+
+
+def compile_manifests(manifest_dir: Path, source_dir: Path, output_dir: Path) -> int:
+    manifests = sorted(manifest_dir.glob("*.json"))
+    if not manifests:
+        raise ValueError(f"no dashboard manifests found in {manifest_dir}")
+
+    generated = 0
+    for manifest_path in manifests:
+        manifest = load_manifest(manifest_path)
+        sections = load_sections(source_dir, manifest["sections"])
+        dashboard = compile_dashboard(
+            sections,
+            manifest["title"],
+            manifest["uid"],
+            manifest.get("description", ""),
+            manifest.get("tags"),
+        )
+        output_name = manifest.get("output", f"{manifest_path.stem}.json")
+        output = output_dir / output_name
+        write_dashboard(output, dashboard)
+        panel_count = sum(len(row["panels"]) for row in dashboard["panels"])
+        print(
+            f"compiled {len(dashboard['panels'])} sections and {panel_count} panels "
+            f"-> {output}"
+        )
+        generated += 1
+    return generated
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-dir", type=Path, default=Path("config/grafana/dashboard-sections"))
-    parser.add_argument("--output", type=Path, default=Path("config/grafana/dashboards/media-center.json"))
+    parser.add_argument("--manifest-dir", type=Path, default=Path("config/grafana/dashboard-manifests"))
+    parser.add_argument("--output-dir", type=Path, default=Path("config/grafana/dashboards"))
+    parser.add_argument("--output", type=Path, help="Compile one dashboard to this path")
     parser.add_argument("--title", default="Media Center Monitoring")
     parser.add_argument("--uid", default="media-center-monitoring")
     args = parser.parse_args()
-    dashboard = compile_dashboard(load_sections(args.source_dir), args.title, args.uid)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(dashboard, indent=2) + "\n"
-    with tempfile.NamedTemporaryFile("w", dir=args.output.parent, prefix=f".{args.output.name}.", delete=False) as handle:
-        handle.write(payload)
-        temporary = Path(handle.name)
-    os.replace(temporary, args.output)
-    print(f"compiled {len(dashboard['panels'])} sections and {sum(len(r['panels']) for r in dashboard['panels'])} panels -> {args.output}")
+    if args.output:
+        dashboard = compile_dashboard(load_sections(args.source_dir), args.title, args.uid)
+        write_dashboard(args.output, dashboard)
+        print(
+            f"compiled {len(dashboard['panels'])} sections and "
+            f"{sum(len(r['panels']) for r in dashboard['panels'])} panels -> {args.output}"
+        )
+    else:
+        compile_manifests(args.manifest_dir, args.source_dir, args.output_dir)
 
 
 if __name__ == "__main__":

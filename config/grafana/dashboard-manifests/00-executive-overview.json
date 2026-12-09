@@ -1,0 +1,14 @@
+{
+  "title": "Media Center Executive Overview",
+  "uid": "media-center-executive",
+  "output": "executive-overview.json",
+  "description": "High-signal landing page for availability, active exceptions, and alert delivery.",
+  "sections": [
+    "00-executive-overview.json"
+  ],
+  "tags": [
+    "media-center",
+    "executive",
+    "monitoring"
+  ]
+}
