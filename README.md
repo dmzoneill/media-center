@@ -252,6 +252,8 @@ Caddy runs in the Compose stack as the `caddy` service and now listens on host T
 - The media applications route through `lan-proxy`, Plex, or Jellyfin on their existing local ports.
 - `glances.feeditout.online` -> the Glances host and container monitoring web service on port `61208`.
 - `grafana.feeditout.online` -> the provisioned Grafana monitoring dashboards on port `3000`.
+- `prometheus.feeditout.online` -> the Prometheus query and targets UI on port `9090`.
+- `alertmanager.feeditout.online` -> the Alertmanager alerts and silences UI on port `9093`.
 
 Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’s Encrypt certificate for `*.feeditout.online`. The Cloudflare token is stored only in the ignored, mode-600 file `config/caddy/sensitive/cloudflare.env`. It has only Zone DNS Edit and Zone Read access for `feeditout.online`. Caddy stores its certificate and ACME account state persistently under `config/caddy/data`.
 
@@ -334,8 +336,15 @@ The monitoring stack consists of Prometheus, Grafana, Alertmanager, node-exporte
 the Podman exporter, and Blackbox Exporter. The monitoring services share only the
 internal `edge` network. Prometheus scrapes the exporters and probes every Caddy
 hostname, while Grafana reads the provisioned Prometheus datasource and dashboard.
-Only Grafana is routed through Caddy. Prometheus, Alertmanager, and the exporters
-have no host port mappings.
+Grafana, Prometheus, and Alertmanager are routed through Caddy. The existing
+Cloudflare Access policy protects their external paths. Prometheus, Alertmanager,
+and the exporters still have no host port mappings. Exporters remain internal and
+are not published through Caddy.
+
+The LAN split-horizon path intentionally bypasses Cloudflare Access. Treat these
+monitoring endpoints as trusted-LAN services locally. Prometheus exposes detailed
+system and application metrics, while Alertmanager exposes alert state and silence
+controls. Do not add them to an untrusted network or publish their container ports.
 
 Grafana permits anonymous Viewer access on the trusted LAN so normal dashboard
 viewing does not add a second login. Administrative changes still require the

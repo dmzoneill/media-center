@@ -56,6 +56,8 @@ scrape_configs:
           - https://jellyfin.feeditout.online
           - https://glances.feeditout.online
           - https://grafana.feeditout.online
+          - https://prometheus.feeditout.online
+          - https://alertmanager.feeditout.online
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target

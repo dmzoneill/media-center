@@ -641,6 +641,10 @@ services:
         condition: service_healthy
       grafana:
         condition: service_healthy
+      prometheus:
+        condition: service_healthy
+      alertmanager:
+        condition: service_healthy
     networks:
       - edge
     ports:

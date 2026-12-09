@@ -18,7 +18,9 @@
     "plex.feeditout.online": {"upstream": "http://plex:32400", "class": "media-http"},
     "jellyfin.feeditout.online": {"upstream": "http://jellyfin:8096", "class": "media-http"},
     "glances.feeditout.online": {"upstream": "http://glances:61208", "class": "monitoring"},
-    "grafana.feeditout.online": {"upstream": "http://grafana:3000", "class": "monitoring"}
+    "grafana.feeditout.online": {"upstream": "http://grafana:3000", "class": "monitoring"},
+    "prometheus.feeditout.online": {"upstream": "http://prometheus:9090", "class": "monitoring"},
+    "alertmanager.feeditout.online": {"upstream": "http://alertmanager:9093", "class": "monitoring"}
   },
   "target_host_ports": ["80/tcp", "443/tcp", "443/udp"],
   "media_protocol_exceptions": [
