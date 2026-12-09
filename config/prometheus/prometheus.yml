@@ -30,6 +30,12 @@ scrape_configs:
     static_configs:
       - targets: [podman-exporter:9882]
 
+  - job_name: pihole
+    static_configs:
+      - targets: [192.168.1.19:9617]
+        labels:
+          device: pihole
+
   - job_name: blackbox-exporter
     static_configs:
       - targets: [blackbox-exporter:9115]

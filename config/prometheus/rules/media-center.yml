@@ -83,3 +83,21 @@ groups:
         annotations:
           summary: "Synology temperature is high"
           description: "{{ $labels.device }} reports {{ $value }} degrees Celsius."
+
+      - alert: PiHoleExporterDown
+        expr: up{job="pihole"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pi-hole exporter is down"
+          description: "The Pi-hole exporter at {{ $labels.instance }} has not been scraped for five minutes."
+
+      - alert: PiHoleDisabled
+        expr: pihole_status{job="pihole"} != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pi-hole blocking is disabled"
+          description: "Pi-hole {{ $labels.instance }} reports blocking status {{ $value }}."

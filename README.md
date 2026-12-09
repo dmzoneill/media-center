@@ -333,7 +333,9 @@ in this file if local authentication is required.
 ### Prometheus monitoring
 
 The monitoring stack consists of Prometheus, Grafana, Alertmanager, node-exporter,
-the Podman exporter, Blackbox Exporter, and the internal SNMP exporter. The monitoring services share only the internal `edge` network. Prometheus scrapes the exporters and probes every Caddy
+the Podman exporter, Blackbox Exporter, the internal SNMP exporter, and the
+LAN-only Pi-hole exporter. The monitoring services share only the internal
+`edge` network. Prometheus scrapes the exporters and probes every Caddy
 hostname, while Grafana reads the provisioned Prometheus datasource and dashboard.
 Grafana, Prometheus, and Alertmanager are routed through Caddy. The existing
 Cloudflare Access policy protects their external paths. Prometheus, Alertmanager,
@@ -358,6 +360,7 @@ The provisioned dashboard series is:
 - **Storage and Media**: media filesystem capacity, disk I/O, container block I/O, and read-only filesystem state.
 - **Alerting and Rules**: firing alerts, active silences, Alertmanager readiness, and notification activity.
 - **Synology NAS**: SNMPv3 reachability, system health, CPU and memory, temperatures, RAID capacity, disk health, bad sectors, and scrape duration.
+- **Pi-hole DNS**: exporter reachability, blocking state, query volume, blocked percentage, cache/forwarding activity, blocked domains, top clients, and top queried domains.
 
 SNMPv3 credentials are read from the ignored mode-600 file
 `config/snmp/sensitive/snmp.env`. The checked-in exporter configuration uses the
@@ -371,6 +374,7 @@ password, authentication protocol, security level, and privacy settings.
 
 Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the existing
 Grafana file provider. They are read-only and use the provisioned Prometheus datasource.
+The Pi-hole dashboard reads the live `pihole_*` metric families from the exporter.
 
 The default Alertmanager receiver is intentionally a no-op until an operator
 configures email, Slack, PagerDuty, or a webhook in
