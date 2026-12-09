@@ -466,6 +466,9 @@ services:
     security_opt:
       - label:disable
       - no-new-privileges:true
+    depends_on:
+      snmp-exporter:
+        condition: service_healthy
     networks:
       - edge
     command:
@@ -587,6 +590,33 @@ services:
       timeout: 10s
       retries: 5
       start_period: 15s
+
+  snmp-exporter:
+    <<: *selinux
+    container_name: snmp-exporter
+    image: quay.io/prometheus/snmp-exporter:v0.31.0
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - edge
+    command:
+      - --config.file=/etc/snmp_exporter/snmp.yml
+      - --config.expand-environment-variables
+    env_file:
+      - ./config/snmp/sensitive/snmp.env
+    volumes:
+      - ./config/snmp/snmp.yml:/etc/snmp_exporter/snmp.yml:ro
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9116/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
 
   grafana:
     <<: *selinux

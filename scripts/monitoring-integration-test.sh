@@ -56,7 +56,7 @@ exec_metrics() {
 }
 
 # These services are either the monitoring stack or the Caddy endpoint used by it.
-for container in prometheus grafana alertmanager node-exporter podman-exporter blackbox-exporter caddy; do
+for container in prometheus grafana alertmanager node-exporter podman-exporter blackbox-exporter snmp-exporter caddy; do
   require_running "$container"
 done
 
@@ -69,6 +69,7 @@ exec_http alertmanager http://127.0.0.1:9093/-/ready
 exec_metrics node-exporter http://127.0.0.1:9100/metrics
 exec_metrics podman-exporter http://127.0.0.1:9882/metrics
 exec_metrics blackbox-exporter http://127.0.0.1:9115/metrics
+exec_metrics snmp-exporter http://127.0.0.1:9116/metrics
 
 # Exercise Caddy's local virtual-host route without relying on split-horizon DNS.
 if ! $CONTAINER_TOOL exec caddy sh -c \

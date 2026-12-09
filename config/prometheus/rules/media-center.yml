@@ -38,3 +38,48 @@ groups:
         annotations:
           summary: "Host memory is low"
           description: "Less than 10 percent of host memory is available."
+
+      - alert: SynologyMonitoringTargetDown
+        expr: up{job="synology"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synology SNMP monitoring is down"
+          description: "{{ $labels.device }} at {{ $labels.instance }} has not been scraped for five minutes."
+
+      - alert: SynologySystemUnhealthy
+        expr: systemStatus{job="synology"} != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synology system reports an unhealthy state"
+          description: "{{ $labels.device }} reports system status {{ $value }}."
+
+      - alert: SynologyRaidUnhealthy
+        expr: raidStatus{job="synology"} != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synology RAID is not healthy"
+          description: "{{ $labels.device }} RAID {{ $labels.raidName }} reports status {{ $value }}."
+
+      - alert: SynologyDiskUnhealthy
+        expr: diskHealthStatus{job="synology"} != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synology disk health is not normal"
+          description: "{{ $labels.device }} disk {{ $labels.diskID }} reports health status {{ $value }}."
+
+      - alert: SynologyTemperatureHigh
+        expr: temperature{job="synology"} > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Synology temperature is high"
+          description: "{{ $labels.device }} reports {{ $value }} degrees Celsius."

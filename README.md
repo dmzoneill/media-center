@@ -333,13 +333,12 @@ in this file if local authentication is required.
 ### Prometheus monitoring
 
 The monitoring stack consists of Prometheus, Grafana, Alertmanager, node-exporter,
-the Podman exporter, and Blackbox Exporter. The monitoring services share only the
-internal `edge` network. Prometheus scrapes the exporters and probes every Caddy
+the Podman exporter, Blackbox Exporter, and the internal SNMP exporter. The monitoring services share only the internal `edge` network. Prometheus scrapes the exporters and probes every Caddy
 hostname, while Grafana reads the provisioned Prometheus datasource and dashboard.
 Grafana, Prometheus, and Alertmanager are routed through Caddy. The existing
 Cloudflare Access policy protects their external paths. Prometheus, Alertmanager,
-and the exporters still have no host port mappings. Exporters remain internal and
-are not published through Caddy.
+the SNMP exporter, and the other exporters still have no host port mappings.
+Exporters remain internal and are not published through Caddy.
 
 The LAN split-horizon path intentionally bypasses Cloudflare Access. Treat these
 monitoring endpoints as trusted-LAN services locally. Prometheus exposes detailed
@@ -358,9 +357,20 @@ The provisioned dashboard series is:
 - **Ingress and Endpoints**: Caddy route health, HTTP status, probe latency, and certificate lifetime.
 - **Storage and Media**: media filesystem capacity, disk I/O, container block I/O, and read-only filesystem state.
 - **Alerting and Rules**: firing alerts, active silences, Alertmanager readiness, and notification activity.
+- **Synology NAS**: SNMPv3 reachability, system health, CPU and memory, temperatures, RAID capacity, disk health, bad sectors, and scrape duration.
+
+SNMPv3 credentials are read from the ignored mode-600 file
+`config/snmp/sensitive/snmp.env`. The checked-in exporter configuration uses the
+official Synology module and monitors `192.168.1.3` as `syno1` and `192.168.1.4`
+as `syno2`. The SNMP exporter is intentionally internal only. If a NAS reports
+SNMP authentication failures, verify that its DSM SNMPv3 authentication protocol
+is SHA and that privacy is disabled, or update the local auth profile to match the
+NAS without committing credentials. The `synology` Prometheus target should show
+one target per NAS, and `make integration-check` validates exporter health.
 
 Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the existing
 Grafana file provider. They are read-only and use the provisioned Prometheus datasource.
+
 The default Alertmanager receiver is intentionally a no-op until an operator
 configures email, Slack, PagerDuty, or a webhook in
 `config/alertmanager/alertmanager.yml`.
