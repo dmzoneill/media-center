@@ -58,6 +58,8 @@ volumes:
 networks:
   vpnnet:
     driver: bridge
+  edge:
+    driver: bridge
 
 # Rootless Podman on enforcing SELinux:
 # - keep-id:uid=0 maps container root to the host user so bind sources stay readable
@@ -121,9 +123,10 @@ services:
         condition: service_healthy
     networks:
       - vpnnet
-    # Caddy reaches these streams over vpnnet. Only the forward-proxy ports remain
-    # host-published until they have an authenticated TCP ingress replacement.
-    # App traffic still terminates in the VPN namespace.
+      - edge
+    # Caddy reaches these streams over edge. This bridge reaches the VPN
+    # namespace over vpnnet. Only the forward-proxy ports remain host-published
+    # until they have an authenticated TCP ingress replacement.
     ports:
       - "192.168.1.5:3128:3128"   # squid, LAN-only until TCP ingress is authenticated
       - "192.168.1.5:8118:8118"   # privoxy, LAN-only until TCP ingress is authenticated
@@ -364,7 +367,7 @@ services:
     image: docker.io/linuxserver/plex:latest
     # Playback stays on the LAN/home WAN. Do not share the VPN namespace.
     networks:
-      - vpnnet
+      - edge
     ports:
       - "192.168.1.5:32400:32400"
       - "192.168.1.5:32410:32410/udp"
@@ -399,7 +402,7 @@ services:
       - TZ=${TZ}
     # Playback stays on the LAN/home WAN. Do not share the VPN namespace.
     networks:
-      - vpnnet
+      - edge
     ports:
       - "192.168.1.5:8096:8096"
       - "192.168.1.5:8920:8920"
@@ -434,7 +437,7 @@ services:
       - label:disable
       - no-new-privileges:true
     networks:
-      - vpnnet
+      - edge
     volumes:
       - /:/rootfs:ro
       - /etc/os-release:/etc/os-release:ro
@@ -469,7 +472,7 @@ services:
       glances:
         condition: service_healthy
     networks:
-      - vpnnet
+      - edge
     ports:
       - 80:80
       - 443:443
