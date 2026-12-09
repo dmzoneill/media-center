@@ -186,7 +186,9 @@ HTTP application UIs are reached through Caddy on ports `80` and `443`.
 The `lan-proxy` container still provides the internal bridge from Caddy to
 VPN-bound services, but its Arr and indexer UI ports are no longer published
 on the host. Privoxy `8118/tcp` and Squid `3128/tcp` remain temporary direct
-TCP exceptions until an authenticated TCP ingress is implemented.
+TCP exceptions, bound to `192.168.1.5` only, until an authenticated TCP ingress
+is implemented. Squid now permits only private/LAN client ranges and Privoxy's
+web action editor is disabled.
 
 Plex and Jellyfin retain their native media and discovery mappings for now.
 See `config/ingress/routes.json` for the route inventory and intentional port

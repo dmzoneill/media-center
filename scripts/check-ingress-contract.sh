@@ -41,7 +41,7 @@ rendered = subprocess.run(
 ports = set()
 for line in rendered.splitlines():
     value = line.strip().strip("'")
-    match = re.fullmatch(r"-\s*([0-9]+):[0-9]+(?:/(tcp|udp))?", value)
+    match = re.fullmatch(r"-\s*(?:[0-9.]+:)?([0-9]+):[0-9]+(?:/(tcp|udp))?", value)
     if match:
         ports.add(f"{match.group(1)}/{match.group(2) or 'tcp'}")
 
