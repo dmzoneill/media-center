@@ -4,7 +4,7 @@
   "panels": [
     {
       "id": 1,
-      "type": "timeseries",
+      "type": "gauge",
       "title": "CPU utilization",
       "gridPos": {
         "h": 8,
@@ -22,19 +22,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "percent"
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -51,7 +73,7 @@
     },
     {
       "id": 2,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Load average",
       "gridPos": {
         "h": 8,
@@ -69,19 +91,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "short"
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -103,7 +147,7 @@
     },
     {
       "id": 3,
-      "type": "timeseries",
+      "type": "gauge",
       "title": "Memory and swap",
       "gridPos": {
         "h": 8,
@@ -121,19 +165,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "percent"
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -150,7 +216,7 @@
     },
     {
       "id": 4,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Filesystem utilization",
       "gridPos": {
         "h": 8,
@@ -168,19 +234,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "percent"
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -390,7 +478,7 @@
     },
     {
       "id": 9,
-      "type": "timeseries",
+      "type": "gauge",
       "title": "Thermal sensors",
       "gridPos": {
         "h": 8,
@@ -408,19 +496,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "celsius"
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -489,7 +599,7 @@
     },
     {
       "id": 11,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "File descriptors and processes",
       "gridPos": {
         "h": 8,
@@ -507,19 +617,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "short"
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -541,7 +673,7 @@
     },
     {
       "id": 12,
-      "type": "timeseries",
+      "type": "table",
       "title": "TCP health",
       "gridPos": {
         "h": 8,
@@ -564,14 +696,16 @@
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "footer": {
+          "show": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {

@@ -227,7 +227,7 @@
     },
     {
       "id": 6,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Blocked traffic",
       "gridPos": {
         "h": 8,
@@ -245,19 +245,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "short"
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -274,7 +296,7 @@
     },
     {
       "id": 7,
-      "type": "timeseries",
+      "type": "table",
       "title": "Forwarding and cache",
       "gridPos": {
         "h": 8,
@@ -297,14 +319,16 @@
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "footer": {
+          "show": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {
@@ -326,7 +350,7 @@
     },
     {
       "id": 8,
-      "type": "timeseries",
+      "type": "gauge",
       "title": "Upstream response time",
       "gridPos": {
         "h": 8,
@@ -344,19 +368,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "s"
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -373,7 +419,7 @@
     },
     {
       "id": 9,
-      "type": "timeseries",
+      "type": "gauge",
       "title": "Pi-hole host CPU and memory",
       "gridPos": {
         "h": 8,
@@ -391,19 +437,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "percent"
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -420,7 +488,7 @@
     },
     {
       "id": 10,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Pi-hole host filesystem",
       "gridPos": {
         "h": 8,
@@ -438,19 +506,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "percent"
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -462,7 +552,7 @@
     },
     {
       "id": 11,
-      "type": "timeseries",
+      "type": "piechart",
       "title": "DNS reply classes",
       "gridPos": {
         "h": 8,
@@ -489,10 +579,18 @@
           "displayMode": "table",
           "placement": "right"
         },
-        "tooltip": {
-          "mode": "multi"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "showHeader": true
+        "pieType": "pie",
+        "displayLabels": [
+          "name",
+          "percent"
+        ]
       },
       "targets": [
         {

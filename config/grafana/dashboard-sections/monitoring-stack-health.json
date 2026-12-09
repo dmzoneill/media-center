@@ -23,12 +23,12 @@
       },
       "id": 1,
       "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
         }
       },
       "targets": [
@@ -39,7 +39,7 @@
         }
       ],
       "title": "All Scrape Targets",
-      "type": "timeseries"
+      "type": "state-timeline"
     },
     {
       "datasource": {
@@ -62,13 +62,16 @@
       },
       "id": 2,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom"
+        "footer": {
+          "show": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {
@@ -78,7 +81,7 @@
         }
       ],
       "title": "Core Monitoring Services",
-      "type": "timeseries"
+      "type": "table"
     },
     {
       "datasource": {
@@ -166,7 +169,24 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -178,13 +198,19 @@
       },
       "id": 5,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -199,7 +225,7 @@
         }
       ],
       "title": "Exporter Availability by Job",
-      "type": "timeseries"
+      "type": "bargauge"
     },
     {
       "datasource": {
@@ -220,12 +246,12 @@
       },
       "id": 6,
       "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
         "legend": {
-          "displayMode": "table",
+          "displayMode": "list",
           "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
         }
       },
       "targets": [
@@ -241,7 +267,7 @@
         }
       ],
       "title": "Published Route Health",
-      "type": "timeseries"
+      "type": "state-timeline"
     },
     {
       "datasource": {
@@ -262,13 +288,16 @@
       },
       "id": 7,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom"
+        "footer": {
+          "show": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {
@@ -283,7 +312,7 @@
         }
       ],
       "title": "Alertmanager State and Rule Delivery Readiness",
-      "type": "timeseries"
+      "type": "table"
     },
     {
       "datasource": {
@@ -334,7 +363,24 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
@@ -346,13 +392,19 @@
       },
       "id": 9,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -362,7 +414,7 @@
         }
       ],
       "title": "Alert Delivery Success",
-      "type": "timeseries"
+      "type": "gauge"
     },
     {
       "datasource": {
@@ -383,13 +435,17 @@
       },
       "id": 10,
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto"
       },
       "targets": [
         {
@@ -404,7 +460,7 @@
         }
       ],
       "title": "Active Health Exceptions",
-      "type": "timeseries"
+      "type": "stat"
     }
   ]
 }

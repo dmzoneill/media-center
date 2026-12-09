@@ -243,7 +243,7 @@
     },
     {
       "id": 6,
-      "type": "timeseries",
+      "type": "table",
       "title": "HTTP Status Codes",
       "gridPos": {
         "h": 8,
@@ -262,13 +262,16 @@
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "footer": {
+          "show": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {

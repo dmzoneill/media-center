@@ -1237,7 +1237,7 @@
       "title": "Container Resources",
       "collapsed": false,
       "gridPos": {
-        "h": 25,
+        "h": 21,
         "w": 24,
         "x": 0,
         "y": 74
@@ -1307,7 +1307,7 @@
           "id": 25
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "CPU by Container",
           "datasource": {
             "type": "prometheus",
@@ -1315,18 +1315,41 @@
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -1336,7 +1359,7 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 0
@@ -1344,7 +1367,7 @@
           "id": 26
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "Memory by Container",
           "datasource": {
             "type": "prometheus",
@@ -1352,18 +1375,41 @@
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes"
+              "unit": "bytes",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -1373,10 +1419,10 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
-            "x": 0,
-            "y": 8
+            "x": 12,
+            "y": 6
           },
           "id": 27
         },
@@ -1417,13 +1463,13 @@
           "gridPos": {
             "h": 8,
             "w": 12,
-            "x": 12,
+            "x": 0,
             "y": 8
           },
           "id": 28
         },
         {
-          "type": "timeseries",
+          "type": "table",
           "title": "Container PIDs",
           "datasource": {
             "type": "prometheus",
@@ -1436,13 +1482,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -1454,8 +1503,8 @@
           "gridPos": {
             "h": 8,
             "w": 12,
-            "x": 0,
-            "y": 16
+            "x": 12,
+            "y": 12
           },
           "id": 29
         }
@@ -1471,7 +1520,7 @@
         "h": 29,
         "w": 24,
         "x": 0,
-        "y": 99
+        "y": 95
       },
       "panels": [
         {
@@ -1788,7 +1837,7 @@
           "id": 36
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "External Availability SLO by Route",
           "datasource": {
             "type": "prometheus",
@@ -1798,18 +1847,41 @@
             "defaults": {
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -1824,7 +1896,7 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
             "y": 20
@@ -1877,10 +1949,10 @@
       "title": "Fleet Health and Service Map",
       "collapsed": false,
       "gridPos": {
-        "h": 45,
+        "h": 43,
         "w": 24,
         "x": 0,
-        "y": 128
+        "y": 124
       },
       "panels": [
         {
@@ -2232,7 +2304,7 @@
           "id": 47
         },
         {
-          "type": "timeseries",
+          "type": "state-timeline",
           "title": "Container health by service",
           "datasource": {
             "type": "prometheus",
@@ -2249,14 +2321,13 @@
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "auto",
+            "alignValue": "center",
             "legend": {
-              "displayMode": "table",
-              "placement": "right"
-            },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+              "displayMode": "list",
+              "placement": "bottom"
+            }
           },
           "targets": [
             {
@@ -2266,7 +2337,7 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
             "y": 28
@@ -2274,7 +2345,7 @@
           "id": 48
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "Cloudflare tunnel HA connections",
           "datasource": {
             "type": "prometheus",
@@ -2286,19 +2357,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "short"
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2308,7 +2401,7 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 28
@@ -2316,7 +2409,7 @@
           "id": 49
         },
         {
-          "type": "timeseries",
+          "type": "table",
           "title": "Pi-hole and NAS health",
           "datasource": {
             "type": "prometheus",
@@ -2333,14 +2426,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -2363,12 +2458,12 @@
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 36
+            "y": 34
           },
           "id": 50
         },
         {
-          "type": "timeseries",
+          "type": "state-timeline",
           "title": "Monitoring exporter scrape success",
           "datasource": {
             "type": "prometheus",
@@ -2385,14 +2480,13 @@
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "auto",
+            "alignValue": "center",
             "legend": {
-              "displayMode": "table",
-              "placement": "right"
-            },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+              "displayMode": "list",
+              "placement": "bottom"
+            }
           },
           "targets": [
             {
@@ -2402,10 +2496,10 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 36
+            "y": 34
           },
           "id": 51
         }
@@ -2418,14 +2512,14 @@
       "title": "Host and Storage Deep Dive",
       "collapsed": false,
       "gridPos": {
-        "h": 49,
+        "h": 45,
         "w": 24,
         "x": 0,
-        "y": 173
+        "y": 167
       },
       "panels": [
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "CPU utilization",
           "datasource": {
             "type": "prometheus",
@@ -2437,19 +2531,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2464,7 +2580,7 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
             "y": 0
@@ -2472,7 +2588,7 @@
           "id": 53
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "Load average",
           "datasource": {
             "type": "prometheus",
@@ -2484,19 +2600,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "short"
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2516,7 +2654,7 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 0
@@ -2524,7 +2662,7 @@
           "id": 54
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "Memory and swap",
           "datasource": {
             "type": "prometheus",
@@ -2536,19 +2674,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2563,15 +2723,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 8
+            "y": 6
           },
           "id": 55
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "Filesystem utilization",
           "datasource": {
             "type": "prometheus",
@@ -2583,19 +2743,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2605,10 +2787,10 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 8
+            "y": 6
           },
           "id": 56
         },
@@ -2655,7 +2837,7 @@
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 16
+            "y": 12
           },
           "id": 57
         },
@@ -2702,7 +2884,7 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 16
+            "y": 12
           },
           "id": 58
         },
@@ -2749,7 +2931,7 @@
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 24
+            "y": 20
           },
           "id": 59
         },
@@ -2806,12 +2988,12 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 24
+            "y": 20
           },
           "id": 60
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "Thermal sensors",
           "datasource": {
             "type": "prometheus",
@@ -2823,19 +3005,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "celsius"
+              "unit": "celsius",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2850,10 +3054,10 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 32
+            "y": 28
           },
           "id": 61
         },
@@ -2905,12 +3109,12 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 32
+            "y": 28
           },
           "id": 62
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "File descriptors and processes",
           "datasource": {
             "type": "prometheus",
@@ -2922,19 +3126,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "short"
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -2954,15 +3180,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 40
+            "y": 34
           },
           "id": 63
         },
         {
-          "type": "timeseries",
+          "type": "table",
           "title": "TCP health",
           "datasource": {
             "type": "prometheus",
@@ -2979,14 +3205,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -3009,7 +3237,7 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 40
+            "y": 36
           },
           "id": 64
         }
@@ -3017,238 +3245,7 @@
       "description": "Source section migrated from host-and-storage-deep-dive.json."
     },
     {
-      "id": 71,
-      "type": "row",
-      "title": "Host Resources",
-      "collapsed": false,
-      "gridPos": {
-        "h": 25,
-        "w": 24,
-        "x": 0,
-        "y": 222
-      },
-      "panels": [
-        {
-          "type": "timeseries",
-          "title": "CPU Utilization",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percent",
-              "min": 0,
-              "max": 100
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
-              "legendFormat": "Used",
-              "refId": "A"
-            },
-            {
-              "expr": "100 * avg by(instance) (rate(node_cpu_seconds_total{mode=\"iowait\"}[5m]))",
-              "legendFormat": "I/O wait",
-              "refId": "B"
-            }
-          ],
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 0
-          },
-          "id": 66
-        },
-        {
-          "type": "timeseries",
-          "title": "Load Average",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "node_load1",
-              "legendFormat": "1m",
-              "refId": "A"
-            },
-            {
-              "expr": "node_load5",
-              "legendFormat": "5m",
-              "refId": "B"
-            },
-            {
-              "expr": "node_load15",
-              "legendFormat": "15m",
-              "refId": "C"
-            }
-          ],
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 0
-          },
-          "id": 67
-        },
-        {
-          "type": "timeseries",
-          "title": "Memory Utilization",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percent",
-              "min": 0,
-              "max": 100
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
-              "legendFormat": "Memory used",
-              "refId": "A"
-            },
-            {
-              "expr": "100 * (1 - node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes)",
-              "legendFormat": "Swap used",
-              "refId": "B"
-            }
-          ],
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 8
-          },
-          "id": 68
-        },
-        {
-          "type": "timeseries",
-          "title": "Network Throughput",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "Bps"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "sum by(device) (rate(node_network_receive_bytes_total{device!~\"lo|cni.*|veth.*\"}[5m]))",
-              "legendFormat": "RX {{device}}",
-              "refId": "A"
-            },
-            {
-              "expr": "sum by(device) (rate(node_network_transmit_bytes_total{device!~\"lo|cni.*|veth.*\"}[5m]))",
-              "legendFormat": "TX {{device}}",
-              "refId": "B"
-            }
-          ],
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 8
-          },
-          "id": 69
-        },
-        {
-          "type": "timeseries",
-          "title": "Filesystem Utilization",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percent",
-              "min": 0,
-              "max": 100
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs\"})",
-              "legendFormat": "{{mountpoint}}",
-              "refId": "A"
-            }
-          ],
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 16
-          },
-          "id": 70
-        }
-      ],
-      "description": "Source section migrated from host-resources.json."
-    },
-    {
-      "id": 78,
+      "id": 72,
       "type": "row",
       "title": "Ingress and Endpoints",
       "collapsed": false,
@@ -3256,7 +3253,7 @@
         "h": 23,
         "w": 24,
         "x": 0,
-        "y": 247
+        "y": 212
       },
       "panels": [
         {
@@ -3310,7 +3307,7 @@
             "x": 0,
             "y": 0
           },
-          "id": 72
+          "id": 66
         },
         {
           "type": "stat",
@@ -3363,7 +3360,7 @@
             "x": 12,
             "y": 0
           },
-          "id": 73
+          "id": 67
         },
         {
           "type": "stat",
@@ -3421,7 +3418,7 @@
             "x": 0,
             "y": 6
           },
-          "id": 74
+          "id": 68
         },
         {
           "type": "table",
@@ -3459,7 +3456,7 @@
             "x": 12,
             "y": 6
           },
-          "id": 75
+          "id": 69
         },
         {
           "type": "timeseries",
@@ -3496,10 +3493,10 @@
             "x": 0,
             "y": 12
           },
-          "id": 76
+          "id": 70
         },
         {
-          "type": "timeseries",
+          "type": "table",
           "title": "HTTP Status Codes",
           "datasource": {
             "type": "prometheus",
@@ -3512,13 +3509,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -3533,7 +3533,7 @@
             "x": 12,
             "y": 14
           },
-          "id": 77
+          "id": 71
         }
       ],
       "description": "Source section migrated from ingress-endpoints.json."
@@ -3541,178 +3541,13 @@
     {
       "id": 83,
       "type": "row",
-      "title": "Media Center Overview",
-      "collapsed": false,
-      "gridPos": {
-        "h": 17,
-        "w": 24,
-        "x": 0,
-        "y": 270
-      },
-      "panels": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "up",
-              "legendFormat": "{{job}} / {{instance}}",
-              "refId": "A"
-            }
-          ],
-          "title": "Scrape Targets",
-          "type": "timeseries",
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 0
-          },
-          "id": 79
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "max": 1,
-              "min": 0,
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "probe_success{job=\"caddy-routes\"}",
-              "legendFormat": "{{instance}}",
-              "refId": "A"
-            }
-          ],
-          "title": "Published Route Probes",
-          "type": "timeseries",
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 0
-          },
-          "id": 80
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percent"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
-              "legendFormat": "Memory used",
-              "refId": "A"
-            }
-          ],
-          "title": "Host Memory",
-          "type": "timeseries",
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 0,
-            "y": 8
-          },
-          "id": 81
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "unit": "percent"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          },
-          "targets": [
-            {
-              "expr": "100 * (1 - node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"})",
-              "legendFormat": "Root filesystem used",
-              "refId": "A"
-            }
-          ],
-          "title": "Root Filesystem",
-          "type": "timeseries",
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 8
-          },
-          "id": 82
-        }
-      ],
-      "description": "Source section migrated from media-center-overview.json."
-    },
-    {
-      "id": 94,
-      "type": "row",
       "title": "Monitoring Stack Health",
       "collapsed": false,
       "gridPos": {
-        "h": 41,
+        "h": 37,
         "w": 24,
         "x": 0,
-        "y": 287
+        "y": 235
       },
       "panels": [
         {
@@ -3729,12 +3564,12 @@
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "auto",
+            "alignValue": "center",
             "legend": {
-              "displayMode": "table",
+              "displayMode": "list",
               "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
             }
           },
           "targets": [
@@ -3745,14 +3580,14 @@
             }
           ],
           "title": "All Scrape Targets",
-          "type": "timeseries",
+          "type": "state-timeline",
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
             "y": 0
           },
-          "id": 84
+          "id": 73
         },
         {
           "datasource": {
@@ -3768,13 +3603,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -3784,14 +3622,14 @@
             }
           ],
           "title": "Core Monitoring Services",
-          "type": "timeseries",
+          "type": "table",
           "gridPos": {
             "h": 8,
             "w": 12,
             "x": 12,
             "y": 0
           },
-          "id": 85
+          "id": 74
         },
         {
           "datasource": {
@@ -3826,9 +3664,9 @@
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 8
+            "y": 6
           },
-          "id": 86
+          "id": 75
         },
         {
           "datasource": {
@@ -3870,7 +3708,7 @@
             "x": 12,
             "y": 8
           },
-          "id": 87
+          "id": 76
         },
         {
           "datasource": {
@@ -3879,18 +3717,41 @@
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "short"
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -3905,14 +3766,14 @@
             }
           ],
           "title": "Exporter Availability by Job",
-          "type": "timeseries",
+          "type": "bargauge",
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 16
+            "y": 14
           },
-          "id": 88
+          "id": 77
         },
         {
           "datasource": {
@@ -3926,12 +3787,12 @@
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "auto",
+            "alignValue": "center",
             "legend": {
-              "displayMode": "table",
+              "displayMode": "list",
               "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
             }
           },
           "targets": [
@@ -3947,14 +3808,14 @@
             }
           ],
           "title": "Published Route Health",
-          "type": "timeseries",
+          "type": "state-timeline",
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 16
           },
-          "id": 89
+          "id": 78
         },
         {
           "datasource": {
@@ -3968,13 +3829,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -3989,14 +3853,14 @@
             }
           ],
           "title": "Alertmanager State and Rule Delivery Readiness",
-          "type": "timeseries",
+          "type": "table",
           "gridPos": {
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 24
+            "y": 20
           },
-          "id": 90
+          "id": 79
         },
         {
           "datasource": {
@@ -4036,9 +3900,9 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 24
+            "y": 22
           },
-          "id": 91
+          "id": 80
         },
         {
           "datasource": {
@@ -4047,18 +3911,41 @@
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -4068,14 +3955,14 @@
             }
           ],
           "title": "Alert Delivery Success",
-          "type": "timeseries",
+          "type": "gauge",
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 32
+            "y": 28
           },
-          "id": 92
+          "id": 81
         },
         {
           "datasource": {
@@ -4089,13 +3976,17 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto"
           },
           "targets": [
             {
@@ -4110,20 +4001,20 @@
             }
           ],
           "title": "Active Health Exceptions",
-          "type": "timeseries",
+          "type": "stat",
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 32
+            "y": 30
           },
-          "id": 93
+          "id": 82
         }
       ],
       "description": "Source section migrated from monitoring-stack-health.json."
     },
     {
-      "id": 105,
+      "id": 94,
       "type": "row",
       "title": "Pi-hole DNS",
       "collapsed": false,
@@ -4131,7 +4022,7 @@
         "h": 35,
         "w": 24,
         "x": 0,
-        "y": 328
+        "y": 272
       },
       "panels": [
         {
@@ -4187,7 +4078,7 @@
             "x": 0,
             "y": 0
           },
-          "id": 95
+          "id": 84
         },
         {
           "type": "stat",
@@ -4242,7 +4133,7 @@
             "x": 12,
             "y": 0
           },
-          "id": 96
+          "id": 85
         },
         {
           "type": "stat",
@@ -4283,7 +4174,7 @@
             "x": 0,
             "y": 6
           },
-          "id": 97
+          "id": 86
         },
         {
           "type": "stat",
@@ -4324,7 +4215,7 @@
             "x": 12,
             "y": 6
           },
-          "id": 98
+          "id": 87
         },
         {
           "type": "timeseries",
@@ -4371,7 +4262,7 @@
             "x": 0,
             "y": 12
           },
-          "id": 99
+          "id": 88
         },
         {
           "type": "timeseries",
@@ -4418,7 +4309,7 @@
             "x": 12,
             "y": 12
           },
-          "id": 100
+          "id": 89
         },
         {
           "type": "stat",
@@ -4459,7 +4350,7 @@
             "x": 0,
             "y": 20
           },
-          "id": 101
+          "id": 90
         },
         {
           "type": "stat",
@@ -4500,7 +4391,7 @@
             "x": 12,
             "y": 20
           },
-          "id": 102
+          "id": 91
         },
         {
           "type": "table",
@@ -4540,7 +4431,7 @@
             "x": 0,
             "y": 26
           },
-          "id": 103
+          "id": 92
         },
         {
           "type": "table",
@@ -4580,21 +4471,21 @@
             "x": 12,
             "y": 26
           },
-          "id": 104
+          "id": 93
         }
       ],
       "description": "Source section migrated from pihole-dns.json."
     },
     {
-      "id": 118,
+      "id": 107,
       "type": "row",
       "title": "Pi-hole DNS and Host",
       "collapsed": false,
       "gridPos": {
-        "h": 45,
+        "h": 41,
         "w": 24,
         "x": 0,
-        "y": 363
+        "y": 307
       },
       "panels": [
         {
@@ -4639,7 +4530,7 @@
             "x": 0,
             "y": 0
           },
-          "id": 106
+          "id": 95
         },
         {
           "type": "stat",
@@ -4683,7 +4574,7 @@
             "x": 12,
             "y": 0
           },
-          "id": 107
+          "id": 96
         },
         {
           "type": "stat",
@@ -4727,7 +4618,7 @@
             "x": 0,
             "y": 6
           },
-          "id": 108
+          "id": 97
         },
         {
           "type": "stat",
@@ -4771,7 +4662,7 @@
             "x": 12,
             "y": 6
           },
-          "id": 109
+          "id": 98
         },
         {
           "type": "timeseries",
@@ -4818,10 +4709,10 @@
             "x": 0,
             "y": 12
           },
-          "id": 110
+          "id": 99
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "Blocked traffic",
           "datasource": {
             "type": "prometheus",
@@ -4833,19 +4724,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "short"
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -4860,15 +4773,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 12
           },
-          "id": 111
+          "id": 100
         },
         {
-          "type": "timeseries",
+          "type": "table",
           "title": "Forwarding and cache",
           "datasource": {
             "type": "prometheus",
@@ -4885,14 +4798,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -4914,13 +4829,13 @@
           "gridPos": {
             "h": 8,
             "w": 12,
-            "x": 0,
-            "y": 20
+            "x": 12,
+            "y": 18
           },
-          "id": 112
+          "id": 101
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "Upstream response time",
           "datasource": {
             "type": "prometheus",
@@ -4932,19 +4847,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "s"
+              "unit": "s",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -4959,15 +4896,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
-            "x": 12,
+            "x": 0,
             "y": 20
           },
-          "id": 113
+          "id": 102
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "Pi-hole host CPU and memory",
           "datasource": {
             "type": "prometheus",
@@ -4979,19 +4916,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -5006,15 +4965,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 28
+            "y": 26
           },
-          "id": 114
+          "id": 103
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "Pi-hole host filesystem",
           "datasource": {
             "type": "prometheus",
@@ -5026,19 +4985,41 @@
                 "lineWidth": 1,
                 "fillOpacity": 10
               },
-              "unit": "percent"
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            },
-            "showHeader": true
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -5048,15 +5029,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 28
+            "y": 26
           },
-          "id": 115
+          "id": 104
         },
         {
-          "type": "timeseries",
+          "type": "piechart",
           "title": "DNS reply classes",
           "datasource": {
             "type": "prometheus",
@@ -5077,10 +5058,18 @@
               "displayMode": "table",
               "placement": "right"
             },
-            "tooltip": {
-              "mode": "multi"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "showHeader": true
+            "pieType": "pie",
+            "displayLabels": [
+              "name",
+              "percent"
+            ]
           },
           "targets": [
             {
@@ -5095,12 +5084,12 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 36
+            "y": 32
           },
-          "id": 116
+          "id": 105
         },
         {
           "type": "table",
@@ -5148,23 +5137,23 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 36
+            "y": 32
           },
-          "id": 117
+          "id": 106
         }
       ],
       "description": "Source section migrated from pihole-host.json."
     },
     {
-      "id": 124,
+      "id": 113,
       "type": "row",
       "title": "Storage and Media",
       "collapsed": false,
       "gridPos": {
-        "h": 25,
+        "h": 21,
         "w": 24,
         "x": 0,
-        "y": 408
+        "y": 348
       },
       "panels": [
         {
@@ -5203,10 +5192,10 @@
             "x": 0,
             "y": 0
           },
-          "id": 119
+          "id": 108
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "Available Space",
           "datasource": {
             "type": "prometheus",
@@ -5214,18 +5203,41 @@
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes"
+              "unit": "bytes",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -5235,12 +5247,12 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 0
           },
-          "id": 120
+          "id": 109
         },
         {
           "type": "timeseries",
@@ -5279,10 +5291,10 @@
           "gridPos": {
             "h": 8,
             "w": 12,
-            "x": 0,
-            "y": 8
+            "x": 12,
+            "y": 6
           },
-          "id": 121
+          "id": 110
         },
         {
           "type": "timeseries",
@@ -5321,13 +5333,13 @@
           "gridPos": {
             "h": 8,
             "w": 12,
-            "x": 12,
+            "x": 0,
             "y": 8
           },
-          "id": 122
+          "id": 111
         },
         {
-          "type": "timeseries",
+          "type": "state-timeline",
           "title": "Filesystem Read-only State",
           "datasource": {
             "type": "prometheus",
@@ -5342,12 +5354,12 @@
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "auto",
+            "alignValue": "center",
             "legend": {
-              "displayMode": "table",
-              "placement": "right"
-            },
-            "tooltip": {
-              "mode": "multi"
+              "displayMode": "list",
+              "placement": "bottom"
             }
           },
           "targets": [
@@ -5358,26 +5370,26 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
-            "x": 0,
-            "y": 16
+            "x": 12,
+            "y": 14
           },
-          "id": 123
+          "id": 112
         }
       ],
       "description": "Source section migrated from storage-media.json."
     },
     {
-      "id": 134,
+      "id": 123,
       "type": "row",
       "title": "Synology NAS",
       "collapsed": false,
       "gridPos": {
-        "h": 39,
+        "h": 35,
         "w": 24,
         "x": 0,
-        "y": 433
+        "y": 369
       },
       "panels": [
         {
@@ -5433,7 +5445,7 @@
             "x": 0,
             "y": 0
           },
-          "id": 125
+          "id": 114
         },
         {
           "type": "stat",
@@ -5488,10 +5500,10 @@
             "x": 12,
             "y": 0
           },
-          "id": 126
+          "id": 115
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "CPU and Memory Utilization",
           "datasource": {
             "type": "prometheus",
@@ -5501,18 +5513,41 @@
             "defaults": {
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -5527,15 +5562,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
             "y": 6
           },
-          "id": 127
+          "id": 116
         },
         {
-          "type": "timeseries",
+          "type": "gauge",
           "title": "NAS Temperature",
           "datasource": {
             "type": "prometheus",
@@ -5543,18 +5578,41 @@
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "celsius"
+              "unit": "celsius",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -5564,15 +5622,15 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
             "y": 6
           },
-          "id": 128
+          "id": 117
         },
         {
-          "type": "timeseries",
+          "type": "bargauge",
           "title": "RAID Free Capacity",
           "datasource": {
             "type": "prometheus",
@@ -5582,18 +5640,41 @@
             "defaults": {
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "horizontal",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto",
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true
           },
           "targets": [
             {
@@ -5603,12 +5684,12 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 14
+            "y": 12
           },
-          "id": 129
+          "id": 118
         },
         {
           "type": "table",
@@ -5652,12 +5733,12 @@
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 14
+            "y": 12
           },
-          "id": 130
+          "id": 119
         },
         {
-          "type": "timeseries",
+          "type": "table",
           "title": "Disk Temperature",
           "datasource": {
             "type": "prometheus",
@@ -5670,13 +5751,16 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "footer": {
+              "show": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "showHeader": true,
+            "sortBy": [
+              {
+                "displayName": "Value",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -5689,12 +5773,12 @@
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 22
+            "y": 18
           },
-          "id": 131
+          "id": 120
         },
         {
-          "type": "timeseries",
+          "type": "stat",
           "title": "Disk Bad Sectors",
           "datasource": {
             "type": "prometheus",
@@ -5708,13 +5792,17 @@
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right"
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "orientation": "auto",
+            "textMode": "auto",
+            "colorMode": "value",
+            "justifyMode": "auto"
           },
           "targets": [
             {
@@ -5724,12 +5812,12 @@
             }
           ],
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 22
+            "y": 20
           },
-          "id": 132
+          "id": 121
         },
         {
           "type": "timeseries",
@@ -5764,9 +5852,9 @@
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 30
+            "y": 26
           },
-          "id": 133
+          "id": 122
         }
       ],
       "description": "Source section migrated from synology-nas.json."

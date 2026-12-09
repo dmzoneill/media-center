@@ -353,17 +353,16 @@ Grafana administrator account. Set `GRAFANA_ADMIN_PASSWORD` in the local `.env`
 before the first deployment and replace the bootstrap default if it was used.
 The provisioned dashboard series is:
 
-- **Media Center Overview**: scrape targets, published route probes, host memory, and root filesystem usage.
+- **Executive Overview**: high-signal KPI cards, gauges, state timelines, response-code mix, target-state mix, alert annotations, a notification-latency heatmap, and exception tables.
 - **Fleet Health and Service Map**: target inventory, endpoint health, container health, exporter availability, tunnel HA, Pi-hole, and NAS state.
-- **Host Resources**: CPU, load, memory, network, and filesystem utilization.
-- **Host and Storage Deep Dive**: disk throughput and latency, network errors, thermal sensors, pressure stalls, file descriptors, and TCP health.
-- **Container Resources**: Podman container state, CPU, memory, network throughput, and process counts.
+- **Host and Storage Deep Dive**: resource gauges, capacity bar gauges, disk and network trends, thermal state, pressure stalls, file descriptors, and TCP health.
+- **Container Resources**: container state, CPU and memory bar gauges, network throughput, and process tables.
 - **Ingress and Endpoints**: Caddy route health, HTTP status, probe latency, and certificate lifetime.
 - **Storage and Media**: media filesystem capacity, disk I/O, container block I/O, and read-only filesystem state.
 - **Alerting and Rules**: firing alerts, active silences, Alertmanager readiness, and notification activity.
 - **Monitoring Control Plane**: Prometheus, Grafana, Alertmanager, exporter scrape health, rule evaluation, query performance, and notification queues.
 - **Edge and Cloudflare**: tunnel connections, request rates, response codes, route latency, TLS expiry, and DNS probe timing.
-- **Synology NAS**: SNMPv3 reachability, system health, CPU and memory, temperatures, RAID capacity, disk health, bad sectors, and scrape duration.
+- **Synology NAS**: SNMPv3 reachability, system health, CPU and memory gauges, temperatures, RAID capacity, disk health, bad sectors, and scrape duration.
 - **Pi-hole DNS**: exporter reachability, blocking state, query volume, blocked percentage, cache/forwarding activity, blocked domains, top clients, and top queried domains.
 - **Pi-hole DNS and Host**: Pi-hole DNS behavior alongside Raspberry Pi CPU, memory, filesystem, and host availability.
 

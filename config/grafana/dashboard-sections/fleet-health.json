@@ -352,7 +352,7 @@
     },
     {
       "id": 9,
-      "type": "timeseries",
+      "type": "state-timeline",
       "title": "Container health by service",
       "gridPos": {
         "h": 8,
@@ -375,14 +375,13 @@
         "overrides": []
       },
       "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       },
       "targets": [
         {
@@ -394,7 +393,7 @@
     },
     {
       "id": 10,
-      "type": "timeseries",
+      "type": "gauge",
       "title": "Cloudflare tunnel HA connections",
       "gridPos": {
         "h": 8,
@@ -412,19 +411,41 @@
             "lineWidth": 1,
             "fillOpacity": 10
           },
-          "unit": "short"
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -436,7 +457,7 @@
     },
     {
       "id": 11,
-      "type": "timeseries",
+      "type": "table",
       "title": "Pi-hole and NAS health",
       "gridPos": {
         "h": 8,
@@ -459,14 +480,16 @@
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "footer": {
+          "show": false
         },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
       },
       "targets": [
         {
@@ -488,7 +511,7 @@
     },
     {
       "id": 12,
-      "type": "timeseries",
+      "type": "state-timeline",
       "title": "Monitoring exporter scrape success",
       "gridPos": {
         "h": 8,
@@ -511,14 +534,13 @@
         "overrides": []
       },
       "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        },
-        "showHeader": true
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       },
       "targets": [
         {

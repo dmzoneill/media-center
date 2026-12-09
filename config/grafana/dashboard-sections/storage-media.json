@@ -42,7 +42,7 @@
     },
     {
       "id": 2,
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Available Space",
       "gridPos": {
         "h": 8,
@@ -56,18 +56,41 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "orientation": "horizontal",
+        "textMode": "auto",
+        "colorMode": "value",
+        "justifyMode": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
       },
       "targets": [
         {
@@ -163,7 +186,7 @@
     },
     {
       "id": 5,
-      "type": "timeseries",
+      "type": "state-timeline",
       "title": "Filesystem Read-only State",
       "gridPos": {
         "h": 8,
@@ -184,12 +207,12 @@
         "overrides": []
       },
       "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
+          "displayMode": "list",
+          "placement": "bottom"
         }
       },
       "targets": [
