@@ -396,8 +396,11 @@ Do not hand-edit the generated dashboard. To add or change a section:
 The compiler is `scripts/compile-grafana-dashboard.py`. It sorts source files,
 creates native Grafana section rows, assigns stable panel IDs, normalizes the
 layout into two columns, and writes the generated artifact atomically from the
-source model. `make grafana-compile` is available when only regeneration is
-needed. Additions should be made to section files, not to the generated JSON.
+source model. The executive section includes state timelines, gauges, pie
+charts, a notification-latency heatmap, alert annotations, and exception-first
+tables in addition to time-series panels. `make grafana-compile` is available
+when only regeneration is needed. Additions should be made to section files,
+not to the generated JSON.
 
 
 The default Alertmanager receiver is intentionally a no-op until an operator

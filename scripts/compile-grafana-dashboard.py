@@ -87,14 +87,53 @@ def compile_dashboard(sections: list[dict], title: str, uid: str) -> dict:
         rows.append(row)
         dashboard_y += height + 1
     return {
-        "annotations": {"list": []},
+        "annotations": {
+            "list": [
+                {
+                    "name": "Firing alerts",
+                    "datasource": {"type": "prometheus", "uid": "prometheus"},
+                    "enable": True,
+                    "expr": "ALERTS{alertstate=\"firing\"}",
+                    "iconColor": "#f2495c",
+                    "lineColor": "#f2495c",
+                    "titleFormat": "{{alertname}} {{severity}}",
+                    "textFormat": "{{summary}}",
+                    "tags": ["alert", "{{severity}}"],
+                }
+            ]
+        },
         "editable": False,
         "graphTooltip": 1,
         "panels": rows,
         "refresh": "30s",
         "schemaVersion": 39,
         "tags": ["media-center", "compiled", "monitoring"],
-        "templating": {"list": []},
+        "templating": {
+            "list": [
+                {
+                    "name": "job",
+                    "label": "Job",
+                    "type": "query",
+                    "datasource": {"type": "prometheus", "uid": "prometheus"},
+                    "query": "label_values(up, job)",
+                    "refresh": 1,
+                    "includeAll": True,
+                    "multi": True,
+                    "current": {"selected": True, "text": ["All"], "value": ["$__all"]},
+                },
+                {
+                    "name": "device",
+                    "label": "Device",
+                    "type": "query",
+                    "datasource": {"type": "prometheus", "uid": "prometheus"},
+                    "query": "label_values(up, device)",
+                    "refresh": 1,
+                    "includeAll": True,
+                    "multi": True,
+                    "current": {"selected": True, "text": ["All"], "value": ["$__all"]},
+                },
+            ]
+        },
         "time": {"from": "now-6h", "to": "now"},
         "timezone": "browser",
         "title": title,
