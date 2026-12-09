@@ -255,6 +255,21 @@ Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’
 
 The local Pi-hole split-horizon records point these names to `192.168.1.5`, while public DNS remains managed by Cloudflare. DNS-01 works with this split-horizon arrangement because Caddy uses public resolver `1.1.1.1` for challenge propagation. HTTP requests redirect to HTTPS automatically. The UDP `443` mapping enables HTTP/3.
 
+### Cloudflare Tunnel origin
+
+The Cloudflare Tunnel is managed remotely with a tunnel token, so its
+published application routes are not stored in this repository. Public HTTP
+hostnames should terminate at Caddy rather than connecting directly to
+`lan-proxy`, Plex, Jellyfin, or another application port. Configure the
+Cloudflare service URL as `https://192.168.1.5:443`, set the origin server name
+to the requested `*.feeditout.online` hostname, and keep origin certificate
+verification enabled. Apply the existing Access policy before adding each
+public hostname. The expected origin and local DNS target are recorded in
+`config/ingress/routes.json`.
+
+Do not use the Caddy origin for Privoxy or Squid until an authenticated TCP
+route has been designed. Those services remain LAN-only exceptions for now.
+
 The host setting `/etc/sysctl.d/99-media-center-caddy.conf` sets `net.ipv4.ip_unprivileged_port_start=80` so the rootless Podman stack can publish ports `80` and `443`. Validate the service with:
 
 ```bash
