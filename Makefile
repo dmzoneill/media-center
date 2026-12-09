@@ -15,7 +15,7 @@ CONTAINER_TOOL := podman
 COMPOSE_TOOL := podman-compose
 COMPOSE_FILE := podman-compose.yaml
 COMPOSE_FLAGS := -f $(COMPOSE_FILE) --podman-run-args=--replace --parallel 1
-COMPOSE_STACK_NAMES := vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr plex jellyfin caddy cloudflare
+COMPOSE_STACK_NAMES := vpn lan-proxy leecharr seedarr jackett sonarr radarr privoxy squid lidarr prowlarr plex jellyfin glances caddy cloudflare
 # docker-compose 1.29 runs `docker build`. There is no docker CLI here, so give it podman.
 DOCKER_SHIM_DIR := /run/user/$(shell id -u)/media-center-bin
 PODMAN_SOCK := /run/user/$(shell id -u)/podman/podman.sock

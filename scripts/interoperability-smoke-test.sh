@@ -29,7 +29,7 @@ check_exec_http() {
     || fail "$c cannot reach $url"
 }
 
-for c in vpn lan-proxy leecharr seedarr jackett sonarr radarr lidarr prowlarr plex jellyfin caddy cloudflare; do
+for c in vpn lan-proxy leecharr seedarr jackett sonarr radarr lidarr prowlarr plex jellyfin glances caddy cloudflare; do
   require_running "$c"
 done
 
@@ -54,6 +54,8 @@ done
 
 podman exec caddy wget -qO /dev/null http://127.0.0.1/healthz \
   || fail 'Caddy health endpoint is unavailable'
+podman exec glances curl -fsS --max-time 10 -o /dev/null http://127.0.0.1:61208/healthz \
+  || fail 'Glances health endpoint is unavailable'
 
 for c in leecharr sonarr radarr; do
   podman exec "$c" test -d /downloads \

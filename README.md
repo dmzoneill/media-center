@@ -258,6 +258,7 @@ Caddy runs in the Compose stack as the `caddy` service and now listens on host T
 - `syno1.feeditout.online` -> `192.168.1.3:5000`
 - `syno2.feeditout.online` -> `192.168.1.4:5000`
 - The media applications route through `lan-proxy`, Plex, or Jellyfin on their existing local ports.
+- `glances.feeditout.online` -> the Glances host and container monitoring web service on port `61208`.
 
 Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’s Encrypt certificate for `*.feeditout.online`. The Cloudflare token is stored only in the ignored, mode-600 file `config/caddy/sensitive/cloudflare.env`. It has only Zone DNS Edit and Zone Read access for `feeditout.online`. Caddy stores its certificate and ACME account state persistently under `config/caddy/data`.
 
@@ -270,6 +271,16 @@ podman ps --filter name=caddy
 curl -I https://sonarr.feeditout.online/
 podman logs --tail 100 caddy
 ```
+
+Glances runs without a host port mapping and is reachable through Caddy at
+`glances.feeditout.online`. It uses the host PID namespace, a read-only view of
+the host filesystem, and the rootless Podman socket so the web UI can report
+host and container metrics. The Podman socket is a privileged monitoring input,
+so keep the Glances route behind the existing Cloudflare Access policy and do
+not publish port `61208` directly. The checked-in `config/glances/glances.conf`
+restricts accepted Host headers and disables the interactive API documentation.
+Glances v5 can also protect the Web UI and REST API with a PBKDF2 password hash
+in this file if local authentication is required.
 
 If the Cloudflare token must be replaced, update `config/caddy/sensitive/cloudflare.env` with mode `600`, then recreate only Caddy with the normal user service or direct container start procedure. Do not commit this file.
 

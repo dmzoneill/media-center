@@ -428,6 +428,37 @@ services:
       retries: 5
       start_period: 90s
 
+  glances:
+    <<: *selinux
+    container_name: glances
+    image: docker.io/nicolargo/glances:latest-full
+    restart: unless-stopped
+    pid: host
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - vpnnet
+    volumes:
+      - /:/rootfs:ro
+      - /etc/os-release:/etc/os-release:ro
+      - /run/user/1000/podman/podman.sock:/var/run/docker.sock:ro
+      - ./config/glances/glances.conf:/glances/conf/glances.conf:ro
+    tmpfs:
+      - /tmp
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - GLANCES_OPT=-C /glances/conf/glances.conf -w
+      - PYTHONPYCACHEPREFIX=/tmp/py_caches
+      - TZ=${TZ:-UTC}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:61208/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
   caddy:
     <<: *selinux
     container_name: caddy
@@ -439,6 +470,8 @@ services:
       plex:
         condition: service_healthy
       jellyfin:
+        condition: service_healthy
+      glances:
         condition: service_healthy
     networks:
       - vpnnet

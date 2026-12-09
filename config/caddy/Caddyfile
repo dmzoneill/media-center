@@ -82,5 +82,10 @@
 		reverse_proxy http://jellyfin:8096
 	}
 
+	@glances host glances.feeditout.online
+	handle @glances {
+		reverse_proxy http://glances:61208
+	}
+
 	respond 404
 }
