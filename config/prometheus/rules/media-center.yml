@@ -93,6 +93,15 @@ groups:
           summary: "Pi-hole exporter is down"
           description: "The Pi-hole exporter at {{ $labels.instance }} has not been scraped for five minutes."
 
+      - alert: PiHoleHostMonitoringDown
+        expr: up{job="pihole-node"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pi-hole host monitoring is down"
+          description: "The Raspberry Pi node exporter at {{ $labels.instance }} has not been scraped for five minutes."
+
       - alert: PiHoleDisabled
         expr: pihole_status{job="pihole"} != 1
         for: 5m
@@ -101,3 +110,102 @@ groups:
         annotations:
           summary: "Pi-hole blocking is disabled"
           description: "Pi-hole {{ $labels.instance }} reports blocking status {{ $value }}."
+
+      - alert: CloudflareTunnelTargetDown
+        expr: up{job="cloudflared"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cloudflare Tunnel metrics are unreachable"
+          description: "The home tunnel metrics endpoint {{ $labels.instance }} has not been scraped for two minutes."
+
+      - alert: CloudflareTunnelHAConnectionsLow
+        expr: cloudflared_tunnel_ha_connections < 2
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cloudflare Tunnel HA connections are low"
+          description: "The home tunnel reports fewer than two healthy HA connections."
+
+      - alert: PrometheusNotReady
+        expr: prometheus_ready != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus is not ready"
+          description: "The Prometheus server has not reported ready for five minutes."
+
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus configuration reload failed"
+          description: "Prometheus is running with a configuration reload failure."
+
+      - alert: PrometheusRuleEvaluationFailures
+        expr: increase(prometheus_rule_evaluation_failures_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus rule evaluations are failing"
+          description: "Prometheus recorded one or more failed rule evaluations during the last 15 minutes."
+
+      - alert: PrometheusNotificationErrors
+        expr: increase(prometheus_notifications_errors_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus notifications are failing"
+          description: "Prometheus recorded notification errors while sending alerts to Alertmanager."
+
+      - alert: AlertmanagerConfigReloadFailed
+        expr: alertmanager_config_last_reload_successful != 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alertmanager configuration reload failed"
+          description: "Alertmanager is running with a configuration reload failure."
+
+      - alert: AlertmanagerNotificationsFailing
+        expr: increase(alertmanager_notifications_failed_total[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alertmanager notifications are failing"
+          description: "Alertmanager recorded failed notification deliveries during the last 15 minutes."
+
+      - alert: PiHoleUpstreamLatencyHigh
+        expr: max by (instance) (pihole_forward_destinations_responsetime{job="pihole"}) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pi-hole upstream DNS latency is high"
+          description: "Pi-hole reports an upstream response time above 500 ms."
+
+      - alert: HostFilesystemReadOnly
+        expr: node_filesystem_readonly{fstype!~"tmpfs|overlay|squashfs|proc|sysfs|cgroup.*|devpts"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A host filesystem is read-only"
+          description: "The {{ $labels.mountpoint }} filesystem on {{ $labels.instance }} is mounted read-only."
+
+      - alert: SynologyDiskLifeLow
+        expr: diskRemainLife{job="synology"} < 10
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Synology disk remaining life is low"
+          description: "{{ $labels.device }} disk {{ $labels.diskID }} reports less than 10 percent remaining life."

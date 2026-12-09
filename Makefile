@@ -242,6 +242,14 @@ monitoring-check: compose-socket
 	@chmod +x ./scripts/monitoring-integration-test.sh
 	@./scripts/monitoring-integration-test.sh
 
+grafana-compile:
+	@./scripts/compile-grafana-dashboard.py
+	@python3 -m json.tool config/grafana/dashboards/media-center.json >/dev/null
+	@echo 'Compiled Grafana dashboard: config/grafana/dashboards/media-center.json'
+
+grafana-validate: grafana-compile
+	@python3 -c 'import json; from pathlib import Path; d=json.loads(Path("config/grafana/dashboards/media-center.json").read_text()); rows=[x for x in d.get("panels", []) if x.get("type")=="row"]; panels=sum(len(x.get("panels", [])) for x in rows); assert rows and panels, "compiled dashboard has no sections or panels"; print(f"Grafana dashboard validation passed: {len(rows)} sections, {panels} panels")'
+
 integration-check: check ingress-check interop-check monitoring-check
 
 clean: down

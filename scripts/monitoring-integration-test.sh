@@ -83,6 +83,18 @@ if ! printf '%s' "$pihole_result" | grep -Eq '"job":"pihole"' || \
   fail 'Prometheus cannot scrape the Pi-hole exporter successfully'
 fi
 
+for job in grafana cloudflared pihole-node; do
+  query="up{job=\"$job\"}"
+  query_encoded="$(printf '%s' "$query" | sed 's/{/%7B/g; s/}/%7D/g; s/=/%3D/g; s/"/%22/g')"
+  result="$($CONTAINER_TOOL exec prometheus sh -c \
+    'if command -v curl >/dev/null 2>&1; then exec curl -fsS --max-time 10 "http://127.0.0.1:9090/api/v1/query?query=$1"; elif command -v wget >/dev/null 2>&1; then exec wget -qO- "http://127.0.0.1:9090/api/v1/query?query=$1"; else exit 127; fi' \
+    sh "$query_encoded" 2>/dev/null || true)"
+  if ! printf '%s' "$result" | grep -Eq "\"job\":\"$job\"" || \
+     ! printf '%s' "$result" | grep -Eq '"value":\[[^]]*,"1"\]'; then
+    fail "Prometheus cannot scrape the $job target successfully"
+  fi
+done
+
 # Exercise Caddy's local virtual-host route without relying on split-horizon DNS.
 if ! $CONTAINER_TOOL exec caddy sh -c \
     'if command -v curl >/dev/null 2>&1; then exec curl -fsS --max-time 10 -H "Host: grafana.feeditout.online" http://127.0.0.1/; elif command -v wget >/dev/null 2>&1; then exec wget -qO- --header="Host: grafana.feeditout.online" http://127.0.0.1/; else exit 127; fi' \

@@ -354,13 +354,20 @@ before the first deployment and replace the bootstrap default if it was used.
 The provisioned dashboard series is:
 
 - **Media Center Overview**: scrape targets, published route probes, host memory, and root filesystem usage.
+- **Fleet Health and Service Map**: target inventory, endpoint health, container health, exporter availability, tunnel HA, Pi-hole, and NAS state.
 - **Host Resources**: CPU, load, memory, network, and filesystem utilization.
+- **Host and Storage Deep Dive**: disk throughput and latency, network errors, thermal sensors, pressure stalls, file descriptors, and TCP health.
 - **Container Resources**: Podman container state, CPU, memory, network throughput, and process counts.
 - **Ingress and Endpoints**: Caddy route health, HTTP status, probe latency, and certificate lifetime.
 - **Storage and Media**: media filesystem capacity, disk I/O, container block I/O, and read-only filesystem state.
 - **Alerting and Rules**: firing alerts, active silences, Alertmanager readiness, and notification activity.
+- **Monitoring Control Plane**: Prometheus, Grafana, Alertmanager, exporter scrape health, rule evaluation, query performance, and notification queues.
+- **Edge and Cloudflare**: tunnel connections, request rates, response codes, route latency, TLS expiry, and DNS probe timing.
 - **Synology NAS**: SNMPv3 reachability, system health, CPU and memory, temperatures, RAID capacity, disk health, bad sectors, and scrape duration.
 - **Pi-hole DNS**: exporter reachability, blocking state, query volume, blocked percentage, cache/forwarding activity, blocked domains, top clients, and top queried domains.
+- **Pi-hole DNS and Host**: Pi-hole DNS behavior alongside Raspberry Pi CPU, memory, filesystem, and host availability.
+
+Prometheus also scrapes the Grafana and Cloudflare Tunnel metrics endpoints. The tunnel metrics endpoint is bound to the host LAN address rather than loopback so Prometheus can monitor tunnel health without publishing a new external service. Cloudflare route protection remains managed by the existing Access and Tunnel configuration.
 
 SNMPv3 credentials are read from the ignored mode-600 file
 `config/snmp/sensitive/snmp.env`. The checked-in exporter configuration uses the
@@ -373,8 +380,25 @@ If a NAS reports authentication failures, verify its DSM SNMPv3 username,
 password, authentication protocol, security level, and privacy settings.
 
 Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the existing
-Grafana file provider. They are read-only and use the provisioned Prometheus datasource.
-The Pi-hole dashboard reads the live `pihole_*` metric families from the exporter.
+Grafana file provider. The repository provisions one generated dashboard,
+`media-center.json`. Its source sections live in
+`config/grafana/dashboard-sections/`, with one JSON file per operational area.
+Do not hand-edit the generated dashboard. To add or change a section:
+
+1. Copy or edit one section file under `config/grafana/dashboard-sections/`.
+2. Keep its top-level `title`, optional `description`, and `panels` array.
+3. Use the existing Prometheus datasource UID `prometheus` and validate PromQL
+   against the live Prometheus API when adding a target.
+4. Run `make grafana-validate` to compile and validate the single dashboard.
+5. Recreate Grafana, or restart it through the normal Compose workflow, to load
+   the generated file.
+
+The compiler is `scripts/compile-grafana-dashboard.py`. It sorts source files,
+creates native Grafana section rows, assigns stable panel IDs, normalizes the
+layout into two columns, and writes the generated artifact atomically from the
+source model. `make grafana-compile` is available when only regeneration is
+needed. Additions should be made to section files, not to the generated JSON.
+
 
 The default Alertmanager receiver is intentionally a no-op until an operator
 configures email, Slack, PagerDuty, or a webhook in

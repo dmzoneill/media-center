@@ -22,6 +22,16 @@ scrape_configs:
     static_configs:
       - targets: [alertmanager:9093]
 
+  - job_name: grafana
+    static_configs:
+      - targets: [grafana:3000]
+
+  - job_name: cloudflared
+    static_configs:
+      - targets: [host.containers.internal:20241]
+        labels:
+          tunnel: home
+
   - job_name: node-exporter
     static_configs:
       - targets: [node-exporter:9100]
@@ -33,6 +43,12 @@ scrape_configs:
   - job_name: pihole
     static_configs:
       - targets: [192.168.1.19:9617]
+        labels:
+          device: pihole
+
+  - job_name: pihole-node
+    static_configs:
+      - targets: [192.168.1.19:9100]
         labels:
           device: pihole
 
