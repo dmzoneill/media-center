@@ -251,6 +251,7 @@ Caddy runs in the Compose stack as the `caddy` service and now listens on host T
 - `syno2.feeditout.online` -> `192.168.1.4:5000`
 - The media applications route through `lan-proxy`, Plex, or Jellyfin on their existing local ports.
 - `glances.feeditout.online` -> the Glances host and container monitoring web service on port `61208`.
+- `grafana.feeditout.online` -> the provisioned Grafana monitoring dashboards on port `3000`.
 
 Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’s Encrypt certificate for `*.feeditout.online`. The Cloudflare token is stored only in the ignored, mode-600 file `config/caddy/sensitive/cloudflare.env`. It has only Zone DNS Edit and Zone Read access for `feeditout.online`. Caddy stores its certificate and ACME account state persistently under `config/caddy/data`.
 
@@ -326,6 +327,54 @@ not publish port `61208` directly. The checked-in `config/glances/glances.conf`
 restricts accepted Host headers and disables the interactive API documentation.
 Glances v5 can also protect the Web UI and REST API with a PBKDF2 password hash
 in this file if local authentication is required.
+
+### Prometheus monitoring
+
+The monitoring stack consists of Prometheus, Grafana, Alertmanager, node-exporter,
+the Podman exporter, and Blackbox Exporter. The monitoring services share only the
+internal `edge` network. Prometheus scrapes the exporters and probes every Caddy
+hostname, while Grafana reads the provisioned Prometheus datasource and dashboard.
+Only Grafana is routed through Caddy. Prometheus, Alertmanager, and the exporters
+have no host port mappings.
+
+Grafana permits anonymous Viewer access on the trusted LAN so normal dashboard
+viewing does not add a second login. Administrative changes still require the
+Grafana administrator account. Set `GRAFANA_ADMIN_PASSWORD` in the local `.env`
+before the first deployment and replace the bootstrap default if it was used.
+The default Alertmanager receiver is intentionally a no-op until an operator
+configures email, Slack, PagerDuty, or a webhook in
+`config/alertmanager/alertmanager.yml`.
+
+Run the non-destructive validation suite with:
+
+```bash
+make integration-check
+```
+
+This renders Compose, validates the Caddy ingress contract, checks existing
+application interoperability, verifies monitoring health and exporter metrics,
+and probes the Grafana route. If an SSHuttle session is active, the split-horizon
+DNS portion reports a warning and skips that check because the alternate DNS path
+is deliberate for work traffic.
+
+### Local `.env` inputs
+
+`.env` is a local deployment input and is not a source of truth for whether a
+credential is valid. `sensitive/.env.template` contains placeholders for future
+agents and must not be treated as live credentials. Keep real values in the local
+ignored `.env` or in the existing `sensitive/` workflow, never in committed
+configuration. In particular:
+
+- `GRAFANA_ADMIN_PASSWORD` controls the initial Grafana administrator password.
+- `CF_TOKEN` is only used by the existing local automation and may be a placeholder.
+- Caddy DNS credentials belong in `config/caddy/sensitive/cloudflare.env` with mode
+  `600`, not in `.env`.
+- The Cloudflare Tunnel token belongs in
+  `config/cloudflare/sensitive/tunnel.token` with mode `600`.
+
+When adding a new environment variable, update `sensitive/.env.template` with a
+clearly marked placeholder and document whether the value is required at startup,
+used only by a helper, or managed outside this repository.
 
 If the Cloudflare token must be replaced, update `config/caddy/sensitive/cloudflare.env` with mode `600`, then recreate only Caddy with the normal user service or direct container start procedure. Do not commit this file.
 

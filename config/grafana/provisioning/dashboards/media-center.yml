@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: media-center
+    orgId: 1
+    folder: Media Center
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards

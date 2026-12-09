@@ -51,5 +51,8 @@ config/vpn/wg_confs/*.conf
 config/leecharr/config.xml
 config/leecharr/leecharr.db*
 config/caddy/data/
+config/prometheus/data/
+config/alertmanager/data/
+config/grafana/data/
 config/caddy/config/
 config/caddy/sensitive/

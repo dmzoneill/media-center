@@ -42,10 +42,14 @@ exec_http() {
 }
 
 exec_metrics() {
-  local container="$1" url="$2"
-  if $CONTAINER_TOOL exec "$container" sh -c \
+  local container="$1" url="$2" metrics
+  if ! metrics="$($CONTAINER_TOOL exec "$container" sh -c \
       'if command -v curl >/dev/null 2>&1; then exec curl -fsS --max-time 10 "$1"; elif command -v wget >/dev/null 2>&1; then exec wget -qO- "$1"; else exit 127; fi' \
-      sh "$url" 2>/dev/null | grep -qE '(^|\n)[a-zA-Z_:][a-zA-Z0-9_:]*(\{|[[:space:]])'; then
+      sh "$url" 2>/dev/null)"; then
+    fail "$container did not expose metrics at $url"
+    return
+  fi
+  if printf '%s\n' "$metrics" | grep -E '(^|$)[a-zA-Z_:][a-zA-Z0-9_:]*(\{|[[:space:]])' >/dev/null; then
     return 0
   fi
   fail "$container did not expose metrics at $url"

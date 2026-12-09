@@ -1,0 +1,40 @@
+groups:
+  - name: media-center-monitoring
+    rules:
+      - alert: MonitoringTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring target is down"
+          description: "{{ $labels.job }} target {{ $labels.instance }} has been down for more than two minutes."
+
+      - alert: PublishedRouteProbeFailed
+        expr: probe_success{job="caddy-routes"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Published route probe failed"
+          description: "{{ $labels.instance }} is not returning an accepted HTTP status."
+
+      - alert: HostFilesystemLow
+        expr: |
+          100 * node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 10
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host filesystem is low on space"
+          description: "{{ $labels.mountpoint }} has less than 10 percent free space."
+
+      - alert: HostMemoryLow
+        expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host memory is low"
+          description: "Less than 10 percent of host memory is available."

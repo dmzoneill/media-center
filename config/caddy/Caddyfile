@@ -96,5 +96,10 @@
 		reverse_proxy http://glances:61208
 	}
 
+	@grafana host grafana.feeditout.online
+	handle @grafana {
+		reverse_proxy http://grafana:3000
+	}
+
 	respond 404
 }

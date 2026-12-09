@@ -457,6 +457,174 @@ services:
       retries: 3
       start_period: 40s
 
+  prometheus:
+    <<: *selinux
+    container_name: prometheus
+    image: docker.io/prom/prometheus:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - edge
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./config/prometheus/rules:/etc/prometheus/rules:ro
+      - ./config/prometheus/data:/prometheus:U
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  alertmanager:
+    <<: *selinux
+    container_name: alertmanager
+    image: quay.io/prometheus/alertmanager:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - edge
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./config/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./config/alertmanager/data:/alertmanager:U
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9093/-/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  node-exporter:
+    <<: *selinux
+    container_name: node-exporter
+    image: quay.io/prometheus/node-exporter:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - edge
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)(/|$)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9100/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  podman-exporter:
+    <<: *selinux
+    container_name: podman-exporter
+    image: quay.io/navidys/prometheus-podman-exporter:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - edge
+    environment:
+      - CONTAINER_HOST=unix:///run/podman/podman.sock
+    volumes:
+      - /run/user/1000/podman/podman.sock:/run/podman/podman.sock:ro
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9882/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  blackbox-exporter:
+    <<: *selinux
+    container_name: blackbox-exporter
+    image: quay.io/prometheus/blackbox-exporter:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    networks:
+      - edge
+    command:
+      - --config.file=/etc/blackbox_exporter/blackbox.yml
+    volumes:
+      - ./config/blackbox/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9115/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  grafana:
+    <<: *selinux
+    container_name: grafana
+    image: docker.io/grafana/grafana:latest
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - label:disable
+      - no-new-privileges:true
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      alertmanager:
+        condition: service_healthy
+    networks:
+      - edge
+    environment:
+      - GF_SERVER_ROOT_URL=https://grafana.feeditout.online
+      - GF_SERVER_DOMAIN=grafana.feeditout.online
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-change-me-now}
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+    volumes:
+      - ./config/grafana/data:/var/lib/grafana:U
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
   caddy:
     <<: *selinux
     container_name: caddy
@@ -470,6 +638,8 @@ services:
       jellyfin:
         condition: service_healthy
       glances:
+        condition: service_healthy
+      grafana:
         condition: service_healthy
     networks:
       - edge
