@@ -350,6 +350,17 @@ Grafana permits anonymous Viewer access on the trusted LAN so normal dashboard
 viewing does not add a second login. Administrative changes still require the
 Grafana administrator account. Set `GRAFANA_ADMIN_PASSWORD` in the local `.env`
 before the first deployment and replace the bootstrap default if it was used.
+The provisioned dashboard series is:
+
+- **Media Center Overview**: scrape targets, published route probes, host memory, and root filesystem usage.
+- **Host Resources**: CPU, load, memory, network, and filesystem utilization.
+- **Container Resources**: Podman container state, CPU, memory, network throughput, and process counts.
+- **Ingress and Endpoints**: Caddy route health, HTTP status, probe latency, and certificate lifetime.
+- **Storage and Media**: media filesystem capacity, disk I/O, container block I/O, and read-only filesystem state.
+- **Alerting and Rules**: firing alerts, active silences, Alertmanager readiness, and notification activity.
+
+Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the existing
+Grafana file provider. They are read-only and use the provisioned Prometheus datasource.
 The default Alertmanager receiver is intentionally a no-op until an operator
 configures email, Slack, PagerDuty, or a webhook in
 `config/alertmanager/alertmanager.yml`.
