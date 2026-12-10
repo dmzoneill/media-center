@@ -383,13 +383,23 @@ Enable it with:
 make enable-wine-monitoring
 ```
 
-This installs a user-systemd service and one-minute timer. The resulting
-`Wine/Proton loader stalls` panel appears in **Host and Storage Deep Dive** and
-the `WineLoaderSectionStallDetected` alert is sent through Alertmanager. View
-the original messages with:
+This installs a user-systemd service and one-minute timer. To capture the
+interactive Heroic/Wine stderr that is not written to journald, start Heroic
+through the repository wrapper instead of the desktop launcher:
 
 ```bash
-journalctl --since '24 hours ago' --no-pager -g 'loader_section|SO_RANDOMIZE_PORT|RtlpWaitForCriticalSection'
+./scripts/heroic-with-wine-log.sh
+```
+
+The wrapper writes timestamped, owner-readable lines to
+`~/.local/state/media-center/heroic-wine.log`. The collector reads that file
+first and falls back to journald when the file does not exist. The resulting
+`Wine/Proton loader stalls` panel appears in **Host and Storage Deep Dive** and
+the `WineLoaderSectionStallDetected` alert is sent through Alertmanager. View
+the captured original messages with:
+
+```bash
+grep -E 'loader_section|SO_RANDOMIZE_PORT|RtlpWaitForCriticalSection' ~/.local/state/media-center/heroic-wine.log
 ```
 
 If raw log search, context, and stack traces are required in Grafana, add a
