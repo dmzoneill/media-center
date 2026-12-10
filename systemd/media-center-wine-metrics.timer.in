@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Wine and Proton metrics collector
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -368,6 +368,34 @@ The provisioned dashboard series is:
 
 Prometheus also scrapes the Grafana and Cloudflare Tunnel metrics endpoints. The tunnel metrics endpoint is bound to the host LAN address rather than loopback so Prometheus can monitor tunnel health without publishing a new external service. Cloudflare route protection remains managed by the existing Access and Tunnel configuration.
 
+Wine and Proton diagnostics are host-level journal messages, not media-center
+container metrics. The recurring `RtlpWaitForCriticalSection` and
+`SO_RANDOMIZE_PORT` lines are produced by the Heroic Games Launcher/Wine stack,
+so they will not appear in Prometheus or Grafana until the optional host
+collector is enabled. The collector exports a bounded 24-hour count, newest
+event timestamp, journal availability, and collector freshness through the
+node-exporter textfile collector. It deliberately does not copy raw log lines
+into Prometheus.
+
+Enable it with:
+
+```bash
+make enable-wine-monitoring
+```
+
+This installs a user-systemd service and one-minute timer. The resulting
+`Wine/Proton loader stalls` panel appears in **Host and Storage Deep Dive** and
+the `WineLoaderSectionStallDetected` alert is sent through Alertmanager. View
+the original messages with:
+
+```bash
+journalctl --since '24 hours ago' --no-pager -g 'loader_section|SO_RANDOMIZE_PORT|RtlpWaitForCriticalSection'
+```
+
+If raw log search, context, and stack traces are required in Grafana, add a
+log backend such as Loki with Grafana Alloy. Prometheus is intentionally used
+here for numeric health signals, not log storage.
+
 SNMPv3 credentials are read from the ignored mode-600 file
 `config/snmp/sensitive/snmp.env`. The checked-in exporter configuration uses the
 official Synology module and monitors `192.168.1.3` as `syno1` and `192.168.1.4`

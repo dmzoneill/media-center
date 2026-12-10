@@ -1,0 +1,9 @@
+[Unit]
+Description=Export host Wine and Proton failures for Prometheus
+Documentation=file://@MEDIA_CENTER_DIR@/README.md
+After=default.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@MEDIA_CENTER_DIR@
+ExecStart=@MEDIA_CENTER_DIR@/scripts/wine-metrics.sh

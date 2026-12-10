@@ -209,3 +209,21 @@ groups:
         annotations:
           summary: "Synology disk remaining life is low"
           description: "{{ $labels.device }} disk {{ $labels.diskID }} reports less than 10 percent remaining life."
+
+      - alert: WineLoaderSectionStallDetected
+        expr: media_center_wine_loader_section_stalls_24h > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Wine/Proton loader stalls detected"
+          description: "The host journal contains {{ $value }} Wine/Proton loader timeout lines in the last 24 hours. View the raw lines with journalctl."
+
+      - alert: WineMetricsCollectorUnavailable
+        expr: media_center_wine_log_source_available != 1 or (time() - media_center_wine_observer_last_success_timestamp_seconds) > 300
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Wine failure collector is unavailable"
+          description: "The host-side Wine journal collector is not producing fresh metrics. Enable it with make enable-wine-monitoring."

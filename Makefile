@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check monitoring-check integration-check grafana-compile grafana-validate enable-boot disable-boot
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check monitoring-check integration-check grafana-compile grafana-validate enable-boot disable-boot enable-wine-monitoring disable-wine-monitoring wine-metrics
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -171,6 +171,26 @@ enable-boot:
 	@echo "Linger=$$(loginctl show-user $(WHOAMI) -p Linger --value)"
 	@systemctl --user is-enabled podman.socket podman-restart.service media-center.service
 	@systemctl --user --no-pager --full status media-center.service | head -20
+
+wine-metrics:
+	@chmod +x $(CWD)/scripts/wine-metrics.sh
+	@$(CWD)/scripts/wine-metrics.sh
+
+enable-wine-monitoring:
+	@chmod +x $(CWD)/scripts/wine-metrics.sh
+	@mkdir -p $(USER_SYSTEMD_DIR)
+	@mkdir -p $(CWD)/config/node-exporter/textfile
+	sed 's#@MEDIA_CENTER_DIR@#$(CWD)#g' $(CWD)/systemd/media-center-wine-metrics.service.in > $(USER_SYSTEMD_DIR)/media-center-wine-metrics.service
+	sed 's#@MEDIA_CENTER_DIR@#$(CWD)#g' $(CWD)/systemd/media-center-wine-metrics.timer.in > $(USER_SYSTEMD_DIR)/media-center-wine-metrics.timer
+	systemctl --user daemon-reload
+	systemctl --user enable --now media-center-wine-metrics.timer
+	@systemctl --user --no-pager --full status media-center-wine-metrics.timer | head -20
+
+disable-wine-monitoring:
+	- systemctl --user disable --now media-center-wine-metrics.timer
+	- systemctl --user stop media-center-wine-metrics.service
+	@rm -f $(USER_SYSTEMD_DIR)/media-center-wine-metrics.timer $(USER_SYSTEMD_DIR)/media-center-wine-metrics.service
+	systemctl --user daemon-reload
 
 disable-boot:
 	- systemctl --user disable --now media-center.service
