@@ -1,4 +1,4 @@
-.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check monitoring-check integration-check grafana-compile grafana-validate enable-boot disable-boot enable-wine-monitoring disable-wine-monitoring wine-metrics
+.PHONY: build build-images up redeploy down check clean clean-mounts selinux-setup media-links backup-diff backup-config update-config reset compose-socket keyring-quota up-sync-config compose-up up-wait-vpn sonarr-search-recent sonarr-indexer-audit ingress-check interop-check monitoring-check integration-check grafana-compile grafana-validate enable-boot disable-boot enable-wine-monitoring disable-wine-monitoring wine-metrics enable-heroic-wine-launcher disable-heroic-wine-launcher
 
 SHELL := /bin/bash
 CWD := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
@@ -175,6 +175,14 @@ enable-boot:
 wine-metrics:
 	@chmod +x $(CWD)/scripts/wine-metrics.sh
 	@$(CWD)/scripts/wine-metrics.sh
+
+enable-heroic-wine-launcher:
+	@chmod +x $(CWD)/scripts/heroic-with-wine-log.sh $(CWD)/scripts/enable-heroic-wine-launcher.sh
+	@$(CWD)/scripts/enable-heroic-wine-launcher.sh
+
+disable-heroic-wine-launcher:
+	@chmod +x $(CWD)/scripts/disable-heroic-wine-launcher.sh
+	@$(CWD)/scripts/disable-heroic-wine-launcher.sh
 
 enable-wine-monitoring:
 	@chmod +x $(CWD)/scripts/wine-metrics.sh

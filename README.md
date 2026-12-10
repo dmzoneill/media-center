@@ -391,6 +391,14 @@ through the repository wrapper instead of the desktop launcher:
 ./scripts/heroic-with-wine-log.sh
 ```
 
+To make the desktop launcher use the wrapper automatically, install the
+reversible user-local override:
+
+```bash
+make enable-heroic-wine-launcher
+# revert with: make disable-heroic-wine-launcher
+```
+
 The wrapper writes timestamped, owner-readable lines to
 `~/.local/state/media-center/heroic-wine.log`. The collector reads that file
 first and falls back to journald when the file does not exist. The resulting

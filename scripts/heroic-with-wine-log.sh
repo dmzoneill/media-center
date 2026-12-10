@@ -9,6 +9,6 @@ mkdir -p "$(dirname "$log_file")"
 touch "$log_file"
 chmod 0600 "$log_file"
 
-flatpak run com.heroicgameslauncher.hgl "$@" 2>&1 | while IFS= read -r line || [ -n "$line" ]; do
+flatpak run --branch=stable --arch=x86_64 --command=heroic-run --file-forwarding com.heroicgameslauncher.hgl "$@" 2>&1 | while IFS= read -r line || [ -n "$line" ]; do
   printf '%s %s\n' "$(date +%s)" "$line" >> "$log_file"
 done
