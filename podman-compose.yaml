@@ -118,9 +118,11 @@ services:
     container_name: lan-proxy
     image: docker.io/library/nginx:alpine
     restart: unless-stopped
+    # Start the proxy as soon as the VPN namespace exists. Waiting for the
+    # 30-second VPN health interval leaves the proxy Created during startup.
     depends_on:
       vpn:
-        condition: service_healthy
+        condition: service_started
     networks:
       - vpnnet
       - edge
@@ -466,9 +468,10 @@ services:
     security_opt:
       - label:disable
       - no-new-privileges:true
+    # Start immediately; the healthcheck reports readiness asynchronously.
     depends_on:
       snmp-exporter:
-        condition: service_healthy
+        condition: service_started
     networks:
       - edge
     command:
@@ -629,11 +632,13 @@ services:
     security_opt:
       - label:disable
       - no-new-privileges:true
+    # Do not gate on health here. Podman Compose otherwise serializes the
+    # 30-second probes and leaves Grafana/Caddy Created during startup.
     depends_on:
       prometheus:
-        condition: service_healthy
+        condition: service_started
       alertmanager:
-        condition: service_healthy
+        condition: service_started
     networks:
       - edge
     environment:
@@ -663,21 +668,16 @@ services:
     container_name: caddy
     image: ghcr.io/caddybuilds/caddy-cloudflare@sha256:c104779bdc20621d53b3979c941eee6e2f840ee49653a2828bf86d32120944a4
     restart: unless-stopped
+    # Keep ordering without health-gating. Caddy starts quickly and its own
+    # healthcheck turns healthy once the upstreams are ready.
     depends_on:
-      lan-proxy:
-        condition: service_healthy
-      plex:
-        condition: service_healthy
-      jellyfin:
-        condition: service_healthy
-      glances:
-        condition: service_healthy
-      grafana:
-        condition: service_healthy
-      prometheus:
-        condition: service_healthy
-      alertmanager:
-        condition: service_healthy
+      - lan-proxy
+      - plex
+      - jellyfin
+      - glances
+      - grafana
+      - prometheus
+      - alertmanager
     networks:
       - edge
     ports:
