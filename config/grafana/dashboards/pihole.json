@@ -24,12 +24,12 @@
   "graphTooltip": 1,
   "panels": [
     {
-      "id": 11,
+      "id": 15,
       "type": "row",
       "title": "Pi-hole DNS",
       "collapsed": false,
       "gridPos": {
-        "h": 35,
+        "h": 51,
         "w": 24,
         "x": 0,
         "y": 0
@@ -482,20 +482,172 @@
             "y": 26
           },
           "id": 10
+        },
+        {
+          "type": "timeseries",
+          "title": "DNS success, blocking, and cache efficiency",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "100 * pihole_ads_percentage_today{job=\"pihole\"}",
+              "refId": "A",
+              "legendFormat": "Blocked %"
+            },
+            {
+              "expr": "100 * pihole_queries_cached{job=\"pihole\"} / clamp_min(pihole_dns_queries_today{job=\"pihole\"}, 1)",
+              "refId": "B",
+              "legendFormat": "Cached %"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 34
+          },
+          "id": 11
+        },
+        {
+          "type": "timeseries",
+          "title": "Upstream response time and variance",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "pihole_forward_destinations_responsetime{job=\"pihole\"}",
+              "refId": "A",
+              "legendFormat": "{{destination}}"
+            },
+            {
+              "expr": "pihole_forward_destinations_responsevariance{job=\"pihole\"}",
+              "refId": "B",
+              "legendFormat": "Variance {{destination}}"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 34
+          },
+          "id": 12
+        },
+        {
+          "type": "stat",
+          "title": "Queries in last 10 minutes",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "value",
+            "graphMode": "area",
+            "textMode": "auto"
+          },
+          "targets": [
+            {
+              "expr": "pihole_queries_last_10min{job=\"pihole\"}",
+              "refId": "A",
+              "legendFormat": "Queries"
+            }
+          ],
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 0,
+            "y": 42
+          },
+          "id": 13
+        },
+        {
+          "type": "timeseries",
+          "title": "Top client query rate",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(10, pihole_top_sources{job=\"pihole\"})",
+              "refId": "A",
+              "legendFormat": "{{client}}"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 42
+          },
+          "id": 14
         }
       ],
       "description": "Source section migrated from pihole-dns.json."
     },
     {
-      "id": 24,
+      "id": 32,
       "type": "row",
       "title": "Pi-hole DNS and Host",
       "collapsed": false,
       "gridPos": {
-        "h": 41,
+        "h": 55,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 51
       },
       "panels": [
         {
@@ -540,7 +692,7 @@
             "x": 0,
             "y": 0
           },
-          "id": 12
+          "id": 16
         },
         {
           "type": "stat",
@@ -584,7 +736,7 @@
             "x": 12,
             "y": 0
           },
-          "id": 13
+          "id": 17
         },
         {
           "type": "stat",
@@ -628,7 +780,7 @@
             "x": 0,
             "y": 6
           },
-          "id": 14
+          "id": 18
         },
         {
           "type": "stat",
@@ -672,7 +824,7 @@
             "x": 12,
             "y": 6
           },
-          "id": 15
+          "id": 19
         },
         {
           "type": "timeseries",
@@ -719,7 +871,7 @@
             "x": 0,
             "y": 12
           },
-          "id": 16
+          "id": 20
         },
         {
           "type": "bargauge",
@@ -788,7 +940,7 @@
             "x": 12,
             "y": 12
           },
-          "id": 17
+          "id": 21
         },
         {
           "type": "table",
@@ -842,7 +994,7 @@
             "x": 12,
             "y": 18
           },
-          "id": 18
+          "id": 22
         },
         {
           "type": "gauge",
@@ -911,7 +1063,7 @@
             "x": 0,
             "y": 20
           },
-          "id": 19
+          "id": 23
         },
         {
           "type": "gauge",
@@ -980,7 +1132,7 @@
             "x": 0,
             "y": 26
           },
-          "id": 20
+          "id": 24
         },
         {
           "type": "bargauge",
@@ -1044,7 +1196,7 @@
             "x": 12,
             "y": 26
           },
-          "id": 21
+          "id": 25
         },
         {
           "type": "piechart",
@@ -1099,7 +1251,7 @@
             "x": 0,
             "y": 32
           },
-          "id": 22
+          "id": 26
         },
         {
           "type": "table",
@@ -1149,7 +1301,193 @@
             "x": 12,
             "y": 32
           },
-          "id": 23
+          "id": 27
+        },
+        {
+          "type": "timeseries",
+          "title": "Pi-hole host load and CPU steal",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "node_load1{job=\"pihole-node\"}",
+              "refId": "A",
+              "legendFormat": "Load 1m"
+            },
+            {
+              "expr": "100 * rate(node_cpu_seconds_total{job=\"pihole-node\",mode=\"steal\"}[5m])",
+              "refId": "B",
+              "legendFormat": "CPU steal"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 38
+          },
+          "id": 28
+        },
+        {
+          "type": "timeseries",
+          "title": "Pi-hole host network health",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "rate(node_network_receive_errs_total{job=\"pihole-node\"}[5m]) + rate(node_network_transmit_errs_total{job=\"pihole-node\"}[5m])",
+              "refId": "A",
+              "legendFormat": "Errors"
+            },
+            {
+              "expr": "rate(node_network_receive_drop_total{job=\"pihole-node\"}[5m]) + rate(node_network_transmit_drop_total{job=\"pihole-node\"}[5m])",
+              "refId": "B",
+              "legendFormat": "Drops"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 40
+          },
+          "id": 29
+        },
+        {
+          "type": "stat",
+          "title": "DNS exporter scrape health",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "background",
+            "graphMode": "none"
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"pihole\"}",
+              "refId": "A",
+              "legendFormat": "Exporter"
+            }
+          ],
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 0,
+            "y": 46
+          },
+          "id": 30
+        },
+        {
+          "type": "bargauge",
+          "title": "Pi-hole host inode utilization",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "showThresholdMarkers": true,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "targets": [
+            {
+              "expr": "100 * (1 - node_filesystem_files_free{job=\"pihole-node\",mountpoint=\"/\"} / node_filesystem_files{job=\"pihole-node\",mountpoint=\"/\"})",
+              "refId": "A",
+              "legendFormat": "Root filesystem"
+            }
+          ],
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 12,
+            "y": 48
+          },
+          "id": 31
         }
       ],
       "description": "Source section migrated from pihole-host.json."

@@ -222,6 +222,189 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Filesystem growth rate",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
+      "targets": [
+        {
+          "expr": "-deriv(node_filesystem_avail_bytes{mountpoint=~\"/|/films|/tv|/downloads|/documentaries|/music|/books|/comics|/smb.*\"}[6h])",
+          "refId": "A",
+          "legendFormat": "Consumed {{mountpoint}}/s"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Read-only or unavailable media mounts",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "expr": "max(node_filesystem_readonly{mountpoint=~\"/|/films|/tv|/downloads|/documentaries|/music|/books|/comics|/smb.*\"})",
+          "refId": "A",
+          "legendFormat": "Read-only"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Media I/O latency",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 34
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(node_disk_read_time_seconds_total{device!~\"loop.*|sr.*\"}[5m]) / clamp_min(rate(node_disk_reads_completed_total{device!~\"loop.*|sr.*\"}[5m]), 1)",
+          "refId": "A",
+          "legendFormat": "Read latency"
+        },
+        {
+          "expr": "rate(node_disk_write_time_seconds_total{device!~\"loop.*|sr.*\"}[5m]) / clamp_min(rate(node_disk_writes_completed_total{device!~\"loop.*|sr.*\"}[5m]), 1)",
+          "refId": "B",
+          "legendFormat": "Write latency"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Filesystem inode utilization",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 34
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_filesystem_files_free{mountpoint=~\"/|/films|/tv|/downloads|/documentaries|/music|/books|/comics|/smb.*\"} / node_filesystem_files{mountpoint=~\"/|/films|/tv|/downloads|/documentaries|/music|/books|/comics|/smb.*\"})",
+          "refId": "A",
+          "legendFormat": "{{mountpoint}}"
+        }
+      ]
     }
   ]
 }

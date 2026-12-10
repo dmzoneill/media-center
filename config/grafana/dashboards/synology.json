@@ -24,12 +24,12 @@
   "graphTooltip": 1,
   "panels": [
     {
-      "id": 10,
+      "id": 14,
       "type": "row",
       "title": "Synology NAS",
       "collapsed": false,
       "gridPos": {
-        "h": 35,
+        "h": 49,
         "w": 24,
         "x": 0,
         "y": 0
@@ -498,6 +498,170 @@
             "y": 26
           },
           "id": 9
+        },
+        {
+          "type": "timeseries",
+          "title": "NAS resource trends",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "cpuUtilization{job=\"synology\"}",
+              "refId": "A",
+              "legendFormat": "CPU"
+            },
+            {
+              "expr": "memUtilization{job=\"synology\"}",
+              "refId": "B",
+              "legendFormat": "Memory"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 26
+          },
+          "id": 10
+        },
+        {
+          "type": "timeseries",
+          "title": "RAID capacity trend",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "raidFreeSize{job=\"synology\"}",
+              "refId": "A",
+              "legendFormat": "Free {{name}}"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 34
+          },
+          "id": 11
+        },
+        {
+          "type": "stat",
+          "title": "NAS component health",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "background",
+            "graphMode": "none"
+          },
+          "targets": [
+            {
+              "expr": "min({__name__=~\"systemStatus|raidStatus|diskHealthStatus\",job=\"synology\"})",
+              "refId": "A",
+              "legendFormat": "Health"
+            }
+          ],
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 12,
+            "y": 34
+          },
+          "id": 12
+        },
+        {
+          "type": "timeseries",
+          "title": "Disk bad-sector and temperature trend",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            }
+          },
+          "targets": [
+            {
+              "expr": "diskBadSector{job=\"synology\"}",
+              "refId": "A",
+              "legendFormat": "Bad sectors {{disk}}"
+            },
+            {
+              "expr": "diskTemperature{job=\"synology\"}",
+              "refId": "B",
+              "legendFormat": "Temperature {{disk}}"
+            }
+          ],
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 40
+          },
+          "id": 13
         }
       ],
       "description": "Source section migrated from synology-nas.json."

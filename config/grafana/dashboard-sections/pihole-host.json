@@ -654,6 +654,192 @@
           "format": "table"
         }
       ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Pi-hole host load and CPU steal",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 72
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
+      "targets": [
+        {
+          "expr": "node_load1{job=\"pihole-node\"}",
+          "refId": "A",
+          "legendFormat": "Load 1m"
+        },
+        {
+          "expr": "100 * rate(node_cpu_seconds_total{job=\"pihole-node\",mode=\"steal\"}[5m])",
+          "refId": "B",
+          "legendFormat": "CPU steal"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Pi-hole host network health",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 72
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(node_network_receive_errs_total{job=\"pihole-node\"}[5m]) + rate(node_network_transmit_errs_total{job=\"pihole-node\"}[5m])",
+          "refId": "A",
+          "legendFormat": "Errors"
+        },
+        {
+          "expr": "rate(node_network_receive_drop_total{job=\"pihole-node\"}[5m]) + rate(node_network_transmit_drop_total{job=\"pihole-node\"}[5m])",
+          "refId": "B",
+          "legendFormat": "Drops"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "DNS exporter scrape health",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 80
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "expr": "up{job=\"pihole\"}",
+          "refId": "A",
+          "legendFormat": "Exporter"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "bargauge",
+      "title": "Pi-hole host inode utilization",
+      "gridPos": {
+        "h": 6,
+        "w": 16,
+        "x": 8,
+        "y": 80
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showThresholdMarkers": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_filesystem_files_free{job=\"pihole-node\",mountpoint=\"/\"} / node_filesystem_files{job=\"pihole-node\",mountpoint=\"/\"})",
+          "refId": "A",
+          "legendFormat": "Root filesystem"
+        }
+      ]
     }
   ]
 }

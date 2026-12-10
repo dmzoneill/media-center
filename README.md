@@ -380,7 +380,9 @@ password, authentication protocol, security level, and privacy settings.
 
 Dashboard JSON files are provisioned from `config/grafana/dashboards/` by the
 existing Grafana file provider. The repository now provisions focused dashboards
-instead of one oversized dashboard. Their source sections live in
+instead of one oversized dashboard. The current suite contains 8 dashboards, 12
+sections, and 157 panels covering availability, saturation, capacity, latency,
+errors, alerting, DNS, containers, and external devices. Their source sections live in
 `config/grafana/dashboard-sections/`, while
 `config/grafana/dashboard-manifests/` defines which sections belong to each
 dashboard:
