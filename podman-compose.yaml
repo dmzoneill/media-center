@@ -34,13 +34,6 @@ volumes:
       type: none
       device: /music
 
-  home:
-    driver: local
-    driver_opts:
-      o: bind
-      type: none
-      device: ./home
-
   books:
     driver: local
     driver_opts:
@@ -99,7 +92,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./config/vpn:/vpn # OpenVPN configuration
-      - home:/data # home
+      - ./home:/data # home
     # UI ports live on lan-proxy. Publishing them here ties LAN access to the
     # VPN container's rootlessport, which dies when WireGuard or a sibling
     # compose recreate races the pasta port forwarder.
@@ -201,7 +194,7 @@ services:
     environment: *puid
     volumes:
       - ./config/jackett:/config # config files
-      - home:/data # home
+      - ./home:/data # home
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:9117/health"]
       interval: 30s
@@ -223,7 +216,7 @@ services:
       - PGID=0
     volumes:
       - ./config/sonarr:/config # config files
-      - home:/data # home
+      - ./home:/data # home
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
     healthcheck:
@@ -246,7 +239,7 @@ services:
       - PGID=0
     volumes:
       - ./config/radarr:/config # config files
-      - home:/data # home
+      - ./home:/data # home
       - downloads:/downloads # downloads folder
       - movies:/movies # tv shows folder
     healthcheck:
@@ -265,7 +258,7 @@ services:
     env_file: .env
     volumes:
       - ./config/privoxy:/etc/privoxy # config files
-      - home:/data # home
+      - ./home:/data # home
     healthcheck:
       test: ["CMD", "nc", "-z", "127.0.0.1", "8118"]
       interval: 30s
@@ -290,7 +283,7 @@ services:
       - ./config/squid/logs:/var/log/squid # config files
       - ./config/squid/cache:/var/cache/squid # config files
       - ./config/squid/:/etc/squid # config files
-      - home:/data # home
+      - ./home:/data # home
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'echo >/dev/tcp/127.0.0.1/3128'"]
       interval: 30s
@@ -307,7 +300,7 @@ services:
     network_mode: service:vpn # run on host network namespace
     volumes:
       - ./config/lidarr:/config
-      - home:/data # home
+      - ./home:/data # home
       - downloads:/downloads # downloads folder
       - music:/music # music
     restart: unless-stopped
@@ -330,7 +323,7 @@ services:
       - TZ=Etc/UTC
     volumes:
       - ./config/prowlarr:/config
-      - home:/data # home
+      - ./home:/data # home
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "http://127.0.0.1:9696/ping"]
@@ -349,7 +342,7 @@ services:
     network_mode: service:vpn # run on host network namespace
     volumes:
       - ./config/bazarr:/config
-      - home:/data # home
+      - ./home:/data # home
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
       - movies:/movies # tv shows folder
@@ -380,7 +373,7 @@ services:
     environment: *puid
     volumes:
       - ./config/plex:/config # config files
-      - home:/data # home
+      - ./home:/data # home
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
       - movies:/movies # tv shows folder
@@ -412,7 +405,7 @@ services:
       - "192.168.1.5:1900:1900/udp"
     volumes:
       - ./config/jellyfin:/config
-      - home:/data # home
+      - ./home:/data # home
       - downloads:/downloads # downloads folder
       - series:/tv # tv shows folder
       - movies:/movies # movies folder

@@ -14,8 +14,8 @@ log() {
 
 assert_owned() {
   local c="$1" project workdir
-  project="$(podman inspect -f '{{index .Config.Labels \"io.podman.compose.project\"}}' "$c" 2>/dev/null || true)"
-  workdir="$(podman inspect -f '{{index .Config.Labels \"io.podman.compose.project.working_dir\"}}' "$c" 2>/dev/null || true)"
+  project="$(podman inspect -f '{{index .Config.Labels "io.podman.compose.project"}}' "$c" 2>/dev/null || true)"
+  workdir="$(podman inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$c" 2>/dev/null || true)"
   if [ "$project" != "media-center" ] || [ "$workdir" != "$ROOT" ]; then
     log "$c is not owned by the media-center compose project (project=${project:-unknown}, workdir=${workdir:-unknown})"
     return 1

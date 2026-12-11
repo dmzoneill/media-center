@@ -7,8 +7,9 @@ Wants=podman-user-wait-network-online.service
 After=podman-user-wait-network-online.service
 Wants=podman.socket
 After=podman.socket
-Wants=podman-restart.service
-After=podman-restart.service
+# This unit starts the stack in dependency order. Do not also start every
+# restart-policy container through podman-restart.service, which races the VPN
+# namespace and can leave service:vpn containers stopped after boot.
 StartLimitIntervalSec=0
 
 [Service]
