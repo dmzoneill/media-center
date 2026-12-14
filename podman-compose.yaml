@@ -148,7 +148,9 @@ services:
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
-    environment: *puid
+    environment:
+      - PUID=0
+      - PGID=0
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     volumes:
       - ./config/leecharr/entrypoint.sh:/entrypoint.sh:ro
@@ -173,7 +175,10 @@ services:
     restart: unless-stopped
     network_mode: service:vpn # run on the vpn network
     env_file: .env
-    environment: *puid
+    environment:
+      - PUID=0
+      - PGID=0
+      - SEEDARR__SIMULATION_STORAGE_MODE=true
     volumes:
       - ./config/seedarr:/config
       - downloads:/downloads # downloads folder
