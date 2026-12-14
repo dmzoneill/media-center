@@ -142,12 +142,16 @@ fi
 ip route replace "$EP_IP/32" via "$GW" dev "$IF"
 ip route replace 192.168.0.0/24 via "$GW" dev "$IF"
 ip route replace 192.168.1.0/24 via "$GW" dev "$IF"
+# Keep Pi-hole DNS on the LAN while all other traffic uses WireGuard.
+PIHOLE_DNS_ADDRESS=${PIHOLE_DNS_ADDRESS:-192.168.1.13}
+ip route replace "$PIHOLE_DNS_ADDRESS/32" via "$GW" dev "$IF"
 # Tailscale/Headscale CGNAT. This host's wt0 is 100.91.73.46/15.
 ip route replace 100.64.0.0/10 via "$GW" dev "$IF"
 
 ip route replace "$EP_IP/32" via "$GW" dev "$IF" table 51820
 ip route replace 192.168.0.0/24 via "$GW" dev "$IF" table 51820
 ip route replace 192.168.1.0/24 via "$GW" dev "$IF" table 51820
+ip route replace "$PIHOLE_DNS_ADDRESS/32" via "$GW" dev "$IF" table 51820
 ip route replace 100.64.0.0/10 via "$GW" dev "$IF" table 51820
 if [ -n "$LINKNET" ]; then
     ip route replace "$LINKNET" dev "$IF" table 51820
@@ -161,16 +165,9 @@ fi
 ip rule add priority 110 lookup 51820
 ip -6 rule add priority 110 lookup 51820
 
-dns=$(sed -n 's/^[[:space:]]*DNS[[:space:]]*=[[:space:]]*//p' "$CONF" | head -n 1 | tr -d ' ')
-if [ -n "$dns" ]; then
-    : > /etc/resolv.conf
-    oldifs=$IFS
-    IFS=,
-    for ns in $dns; do
-        [ -n "$ns" ] && echo "nameserver $ns" >> /etc/resolv.conf
-    done
-    IFS=$oldifs
-fi
+dns=${PIHOLE_DNS_ADDRESS}
+: > /etc/resolv.conf
+printf 'nameserver %s\n' "$dns" >> /etc/resolv.conf
 
 iptables -P INPUT DROP
 iptables -P FORWARD DROP
