@@ -151,6 +151,8 @@ services:
     environment:
       - PUID=0
       - PGID=0
+      - LEECHARR__HOST_HEADER_VALIDATION_ENABLED=true
+      - LEECHARR__ALLOWED_HOSTS=127.0.0.1,localhost,::1,192.168.1.5,*.feeditout.online
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     volumes:
       - ./config/leecharr/entrypoint.sh:/entrypoint.sh:ro
@@ -179,6 +181,8 @@ services:
       - PUID=0
       - PGID=0
       - SEEDARR__SIMULATION_STORAGE_MODE=true
+      - SEEDARR__HOST_HEADER_VALIDATION_ENABLED=true
+      - SEEDARR__ALLOWED_HOSTS=127.0.0.1,localhost,::1,192.168.1.5,*.feeditout.online
     volumes:
       - ./config/seedarr:/config
       - downloads:/downloads # downloads folder
