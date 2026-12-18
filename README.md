@@ -186,12 +186,12 @@ HTTP application UIs are reached through Caddy on ports `80` and `443`.
 The `lan-proxy` container still provides the internal bridge from Caddy to
 VPN-bound services, but its Arr and indexer UI ports are no longer published
 on the host. Privoxy `8118/tcp` and Squid `3128/tcp` remain temporary direct
-TCP exceptions, bound to `192.168.1.5` only, until an authenticated TCP ingress
+TCP exceptions, bound to `192.168.0.5` only, until an authenticated TCP ingress
 is implemented. Squid now permits only private/LAN client ranges and Privoxy's
 web action editor is disabled.
 
 Plex and Jellyfin retain their native media and discovery mappings for now, but
-those exception ports are bound to the LAN address `192.168.1.5` instead of all
+those exception ports are bound to the LAN address `192.168.0.5` instead of all
 host interfaces. Their browser and API traffic still goes through Caddy.
 See `config/ingress/routes.json` for the route inventory and intentional port
 exceptions. Run `make ingress-check` after changing Caddy or Compose ports.
@@ -257,12 +257,12 @@ Caddy runs in the Compose stack as the `caddy` service and now listens on host T
 
 Caddy uses the Cloudflare DNS-01 challenge to obtain and renew a wildcard Let’s Encrypt certificate for `*.feeditout.online`. The Cloudflare token is stored only in the ignored, mode-600 file `config/caddy/sensitive/cloudflare.env`. It has only Zone DNS Edit and Zone Read access for `feeditout.online`. Caddy stores its certificate and ACME account state persistently under `config/caddy/data`.
 
-The local Pi-hole split-horizon records point these names to `192.168.1.5`, while public DNS remains managed by Cloudflare. DNS-01 works with this split-horizon arrangement because Caddy uses public resolver `1.1.1.1` for challenge propagation. HTTP requests redirect to HTTPS automatically. The UDP `443` mapping enables HTTP/3.
+The local Pi-hole split-horizon records point these names to `192.168.0.5`, while public DNS remains managed by Cloudflare. DNS-01 works with this split-horizon arrangement because Caddy uses public resolver `1.1.1.1` for challenge propagation. HTTP requests redirect to HTTPS automatically. The UDP `443` mapping enables HTTP/3.
 
 Pi-hole is proxied through Caddy at `pihole.feeditout.online`. Caddy sends the
 LAN origin Host header (`192.168.1.13`) upstream because the current Pi-hole
 web service rejects the public hostname. The Cloudflare published application
-should therefore use the Caddy origin `https://192.168.1.5:443` with
+should therefore use the Caddy origin `https://192.168.0.5:443` with
 `pihole.feeditout.online` as the origin server name. Requests to `/` redirect
 to Pi-hole's `/admin/` UI.
 
@@ -272,7 +272,7 @@ The Cloudflare Tunnel is managed remotely with a tunnel token, so its
 published application routes are not stored in this repository. Public HTTP
 hostnames should terminate at Caddy rather than connecting directly to
 `lan-proxy`, Plex, Jellyfin, or another application port. Configure the
-Cloudflare service URL as `https://192.168.1.5:443`, set the origin server name
+Cloudflare service URL as `https://192.168.0.5:443`, set the origin server name
 to the requested `*.feeditout.online` hostname, and keep origin certificate
 verification enabled. Apply the existing Access policy before adding each
 public hostname. The expected origin and local DNS target are recorded in

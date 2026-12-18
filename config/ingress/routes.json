@@ -1,7 +1,7 @@
 {
   "domain": "feeditout.online",
-  "local_dns_target": "192.168.1.5",
-  "cloudflare_http_origin": "https://192.168.1.5:443",
+  "local_dns_target": "192.168.0.5",
+  "cloudflare_http_origin": "https://192.168.0.5:443",
   "routes": {
     "router.feeditout.online": {"upstream": "http://192.168.1.1:80", "class": "lan-admin"},
     "qnap.feeditout.online": {"upstream": "http://192.168.1.2:80", "class": "lan-admin"},
