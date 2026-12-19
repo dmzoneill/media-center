@@ -15,4 +15,5 @@
   <SslCertPath></SslCertPath>
   <SslCertPassword></SslCertPassword>
   <Theme>dark</Theme>
+  <TrustedNetworks>10.89.0.0/24</TrustedNetworks>
 </Config>

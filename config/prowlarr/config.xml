@@ -15,5 +15,5 @@
   <InstanceName>Prowlarr</InstanceName>
   <UpdateMechanism>Docker</UpdateMechanism>
   <AllowedHosts>localhost,prowlarr.feeditout.online</AllowedHosts>
-  <TrustedNetworks></TrustedNetworks>
+  <TrustedNetworks>10.89.0.0/24</TrustedNetworks>
 </Config>
