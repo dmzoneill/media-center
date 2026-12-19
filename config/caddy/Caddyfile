@@ -19,6 +19,7 @@
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 		resolvers 1.1.1.1
 	}
+	header Alt-Svc "clear"
 
 	@router host router.feeditout.online
 	handle @router {
