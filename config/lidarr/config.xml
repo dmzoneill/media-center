@@ -14,4 +14,5 @@
   <SslCertPassword></SslCertPassword>
   <InstanceName>Lidarr</InstanceName>
   <AuthenticationRequired>DisabledForLocalAddresses</AuthenticationRequired>
+  <TrustedNetworks>10.89.0.0/24</TrustedNetworks>
 </Config>

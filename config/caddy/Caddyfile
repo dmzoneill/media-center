@@ -1,5 +1,8 @@
 {
 	admin off
+	servers :443 {
+		protocols h1 h2
+	}
 }
 
 # Plain HTTP health endpoint for the container healthcheck.
