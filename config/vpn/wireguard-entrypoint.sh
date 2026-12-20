@@ -143,7 +143,7 @@ ip route replace "$EP_IP/32" via "$GW" dev "$IF"
 ip route replace 192.168.0.0/24 via "$GW" dev "$IF"
 ip route replace 192.168.1.0/24 via "$GW" dev "$IF"
 # Keep Pi-hole DNS on the LAN while all other traffic uses WireGuard.
-PIHOLE_DNS_ADDRESS=${PIHOLE_DNS_ADDRESS:-192.168.1.13}
+PIHOLE_DNS_ADDRESS=${PIHOLE_DNS_ADDRESS:-192.168.0.254}
 ip route replace "$PIHOLE_DNS_ADDRESS/32" via "$GW" dev "$IF"
 # Tailscale/Headscale CGNAT. This host's wt0 is 100.91.73.46/15.
 ip route replace 100.64.0.0/10 via "$GW" dev "$IF"
