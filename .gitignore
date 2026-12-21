@@ -65,4 +65,13 @@ config/node-exporter/textfile/*.prom
 config/caddy/config/
 config/caddy/sensitive/
 
+# Runtime data and service-generated state
+config/deluge/
+config/prowlarr/Sentry/
+config/lidarr/Sentry/
+config/radarr/Sentry/
+config/leecharr/Cache/
+config/leecharr/MediaCache/
+config/leecharr/Torrents/
+
 config/deluge/ssl/daemon.pkey
