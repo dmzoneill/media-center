@@ -1,0 +1,20 @@
+FROM alpine:3.22
+
+# Userspace tools only. wg0 is created by the host kernel wireguard module.
+# Keys and the entrypoint stay on the /vpn mount, not in this image.
+RUN apk add --no-cache \
+        bash \
+        ca-certificates \
+        curl \
+        iproute2 \
+        iptables \
+        openresolv \
+        wireguard-tools \
+    && xt=$(command -v xtables-nft-multi) \
+    && for cmd in iptables iptables-nft iptables-save iptables-restore \
+                  ip6tables ip6tables-save ip6tables-restore; do \
+         ln -sfn "$xt" "/sbin/$cmd"; \
+       done \
+    && [ -x /sbin/xtables-nft-multi ] || ln -sfn "$xt" /sbin/xtables-nft-multi
+
+ENTRYPOINT ["/bin/sh", "/vpn/wireguard-entrypoint.sh"]

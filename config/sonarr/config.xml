@@ -15,5 +15,7 @@
   <SslCertPath></SslCertPath>
   <SslCertPassword></SslCertPassword>
   <Theme>dark</Theme>
+  <AllowedHosts>127.0.0.1,localhost,::1,192.168.0.5,*.feeditout.online</AllowedHosts>
   <TrustedNetworks>10.89.0.0/24</TrustedNetworks>
+  <SslKeyPath></SslKeyPath>
 </Config>

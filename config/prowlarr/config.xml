@@ -5,7 +5,6 @@
   <EnableSsl>False</EnableSsl>
   <LaunchBrowser>True</LaunchBrowser>
   <ApiKey>2553fac3a0c1468c9a1ae1e6c6504ae5</ApiKey>
-  <AuthenticationMethod>Forms</AuthenticationMethod>
   <AuthenticationRequired>DisabledForLocalAddresses</AuthenticationRequired>
   <Branch>master</Branch>
   <LogLevel>info</LogLevel>
@@ -16,4 +15,5 @@
   <UpdateMechanism>Docker</UpdateMechanism>
   <AllowedHosts>localhost,prowlarr.feeditout.online</AllowedHosts>
   <TrustedNetworks>10.89.0.0/24</TrustedNetworks>
+  <AuthenticationMethod>Forms</AuthenticationMethod>
 </Config>
