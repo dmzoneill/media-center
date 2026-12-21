@@ -62,6 +62,7 @@ config/prometheus/data/
 config/alertmanager/data/
 config/grafana/data/
 config/node-exporter/textfile/*.prom
+config/node-exporter/textfile/*.tmp.*
 config/caddy/config/
 config/caddy/sensitive/
 
