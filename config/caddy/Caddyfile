@@ -19,7 +19,13 @@
 
 	@router host router.feeditout.online
 	handle @router {
-		reverse_proxy http://192.168.0.1:80
+		reverse_proxy https://192.168.0.1:443 {
+			# The UCG serves its built-in unifi.local self-signed certificate.
+			# Caddy terminates the trusted wildcard certificate for clients.
+			transport http {
+				tls_insecure_skip_verify
+			}
+		}
 	}
 
 	@qnap host qnap.feeditout.online

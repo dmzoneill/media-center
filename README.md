@@ -244,7 +244,7 @@ make sonarr-indexer-audit
 
 Caddy runs in the Compose stack as the `caddy` service and now listens on host TCP port `80` and TCP/UDP port `443`. It provides split-horizon HTTPS routing for the local names under `feeditout.online`:
 
-- `router.feeditout.online` -> `192.168.1.1:80`
+- `router.feeditout.online` -> `https://192.168.0.1:443` (the UCG's HTTPS UI, proxied behind Caddy)
 - `qnap.feeditout.online` -> `192.168.1.2:80`
 - `pihole.feeditout.online` -> `192.168.1.13:80`
 - `syno1.feeditout.online` -> `192.168.1.3:5000`
