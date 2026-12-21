@@ -90,3 +90,6 @@ config/seedarr/*
 
 # Sentry runtime data
 config/sonarr/Sentry/
+
+# Rutorrent private keys
+config/rutorrent/keys/*.key
