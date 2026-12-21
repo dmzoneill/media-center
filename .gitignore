@@ -75,3 +75,11 @@ config/leecharr/MediaCache/
 config/leecharr/Torrents/
 
 config/deluge/ssl/daemon.pkey
+
+config/jellyfin/.aspnet/
+config/jellyfin/.cache/
+config/jellyfin/.fontconfig/
+config/jellyfin/cache/
+config/jellyfin/data/
+config/jellyfin/log/
+config/prowlarr/Definitions/
