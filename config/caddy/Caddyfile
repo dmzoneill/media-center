@@ -20,6 +20,8 @@
 	@router host router.feeditout.online
 	handle @router {
 		reverse_proxy https://192.168.0.1:443 {
+			# Preserve the public console hostname for UniFi WebSocket/API routing.
+			header_up Host {http.request.host}
 			# The UCG serves its built-in unifi.local self-signed certificate.
 			# Caddy terminates the trusted wildcard certificate for clients.
 			transport http {
