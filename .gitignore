@@ -1,3 +1,10 @@
+# Local secrets and runtime state
+.env
+config/cloudflare/sensitive/tunnel.token
+config/jellyfin/.aspnet/DataProtection-Keys/
+config/jellyfin/data/**/*.db*
+config/jellyfin/data/**/*.sqlite*
+
 **keypairs**
 **access.log**
 **/__pycache__/**
