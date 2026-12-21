@@ -83,3 +83,10 @@ config/jellyfin/cache/
 config/jellyfin/data/
 config/jellyfin/log/
 config/prowlarr/Definitions/
+
+# Keep a safe Seedarr configuration template, exclude the live config and runtime state
+config/seedarr/*
+!config/seedarr/config.xml.example
+
+# Sentry runtime data
+config/sonarr/Sentry/

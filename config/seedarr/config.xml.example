@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Config>
+  <Port>9898</Port>
+  <UrlBase></UrlBase>
+  <BindAddress>*</BindAddress>
+  <ApiKey>REPLACE_WITH_SEEDARR_API_KEY</ApiKey>
+  <AllowedOrigins>https://seedarr.feeditout.online</AllowedOrigins>
+  <AuthenticationEnabled>False</AuthenticationEnabled>
+  <TerminalAccessEnabled>True</TerminalAccessEnabled>
+  <EnableSsl>False</EnableSsl>
+  <SslPort>9899</SslPort>
+  <SslCertPath></SslCertPath>
+  <SslKeyPath></SslKeyPath>
+  <SslCertPassword></SslCertPassword>
+  <RedirectHttpToHttps>False</RedirectHttpToHttps>
+  <TrustedProxies></TrustedProxies>
+</Config>
