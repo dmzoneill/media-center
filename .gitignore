@@ -64,3 +64,5 @@ config/grafana/data/
 config/node-exporter/textfile/*.prom
 config/caddy/config/
 config/caddy/sensitive/
+
+config/deluge/ssl/daemon.pkey
