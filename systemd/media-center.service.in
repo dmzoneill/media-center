@@ -17,7 +17,10 @@ Type=oneshot
 RemainAfterExit=true
 WorkingDirectory=@MEDIA_CENTER_DIR@
 ExecStart=@MEDIA_CENTER_DIR@/scripts/start-on-boot.sh
-TimeoutStartSec=180
+# Container images can have long healthcheck start periods. The startup script
+# starts them without serially waiting on those checks, but leave ample time
+# for a slow boot, network-online, or automount dependency.
+TimeoutStartSec=600
 
 [Install]
 WantedBy=default.target

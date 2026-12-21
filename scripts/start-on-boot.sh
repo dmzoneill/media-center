@@ -22,24 +22,7 @@ assert_owned() {
   fi
 }
 
-wait_healthy() {
-  local c="$1" status
-  for _ in $(seq 1 120); do
-    status="$(podman inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null || true)"
-    case "$status" in
-      healthy) return 0 ;;
-      unhealthy)
-        log "$c became unhealthy"
-        return 1
-        ;;
-    esac
-    sleep 2
-  done
-  log "$c did not become healthy (status=${status:-unknown})"
-  return 1
-}
-
-start_and_wait() {
+start_container() {
   local c="$1" state
   if ! podman inspect "$c" >/dev/null 2>&1; then
     log "$c container is missing. Run make up before enabling boot start."
@@ -53,7 +36,6 @@ start_and_wait() {
   else
     log "$c is already running"
   fi
-  wait_healthy "$c"
 }
 
 if [ ! -S "/run/user/$(id -u)/podman/podman.sock" ]; then
@@ -73,16 +55,56 @@ for p in /films /tv /music /downloads /books /comics /documentaries; do
   fi
 done
 
-start_and_wait vpn
-if ! podman exec vpn ip addr show wg0 2>/dev/null | grep -q 'inet '; then
+start_container vpn
+vpn_ready=0
+for _ in $(seq 1 60); do
+  if podman exec vpn ip addr show wg0 2>/dev/null | grep -q 'inet '; then
+    vpn_ready=1
+    break
+  fi
+  sleep 2
+done
+if [ "$vpn_ready" -ne 1 ]; then
   log "vpn wg0 did not come up"
   exit 1
 fi
 
+# Do not wait for each healthcheck here. Several services intentionally have
+# 60-90 second healthcheck start periods, and waiting serially made the
+# 180-second systemd startup timeout before later services were even started.
+# Once the VPN namespace is ready, start every sibling promptly. Their
+# restart policies and healthchecks continue to manage readiness afterward.
+failed=0
 for c in "${STACK[@]}"; do
   [ "$c" = vpn ] && continue
-  start_and_wait "$c"
+  if ! start_container "$c"; then
+    failed=1
+  fi
+done
+
+for _ in $(seq 1 30); do
+  all_running=1
+  for c in "${STACK[@]}"; do
+    if [ "$(podman inspect -f '{{.State.Status}}' "$c" 2>/dev/null || true)" != running ]; then
+      all_running=0
+      break
+    fi
+  done
+  [ "$all_running" -eq 1 ] && break
+  sleep 1
+done
+
+for c in "${STACK[@]}"; do
+  state="$(podman inspect -f '{{.State.Status}}' "$c" 2>/dev/null || true)"
+  if [ "$state" != running ]; then
+    log "$c did not remain running (status=${state:-missing})"
+    failed=1
+  fi
 done
 
 podman exec vpn /vpn/port-forward.sh >/dev/null || log "port-forward skipped"
+if [ "$failed" -ne 0 ]; then
+  log "media-center stack started with one or more failed containers"
+  exit 1
+fi
 log "media-center stack started"
